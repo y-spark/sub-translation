@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dialogue Docs</title>
+<title>Sub Translation</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
 <style>
 :root{
   --bg:#f1f3f4; --chrome:#f9fbfd; --panel:#ffffff; --line:#dadce0; --text:#1f1f1f; --muted:#5f6368; --faint:#9aa0a6;
@@ -677,7 +679,7 @@ function openDoc(id){
   currentId = id; store.current = id;
   gloss = Array.isArray(d.glossary) ? d.glossary.map(g => Object.assign({ id: uid() }, g)) : [];
   $('#docTitle').value = d.title;
-  document.title = d.title + ' – Dialogue Docs';
+  document.title = d.title + ' – Sub Translation';
   editor.innerHTML = d.html || '<p><br></p>';
   fixTabs();
   let ellChanged = store.settings.ellipsis ? convertEllipses() : 0;
@@ -1082,7 +1084,7 @@ document.addEventListener('keydown', e => {
   else if (mod && (e.key.toLowerCase() === 'f' || e.key.toLowerCase() === 'h')){ e.preventDefault(); openFind(); }
   else if (e.key === 'Escape'){ closeMenus(); if ($('#findBar').classList.contains('open')) closeFind(); }
 });
-$('#docTitle').addEventListener('input', () => { document.title = ($('#docTitle').value || 'Untitled document') + ' – Dialogue Docs'; scheduleSave(); });
+$('#docTitle').addEventListener('input', () => { document.title = ($('#docTitle').value || 'Untitled document') + ' – Sub Translation'; scheduleSave(); });
 $('#docTitle').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); editor.focus(); } });
 window.addEventListener('beforeunload', () => saveCurrent(true));
 
@@ -1272,8 +1274,8 @@ function renderFS(){
     m.innerHTML = `<div class="dnote" style="padding-bottom:10px"><b>This browser can't save to a folder.</b> Open this file in <b>Google Chrome</b> or <b>Microsoft Edge</b> to turn on auto-save. Until then, use Download › Backup copy (.html) to keep a copy.</div>`;
   } else if (fsState === 'off'){
     m.innerHTML = `<div class="dnote" style="padding-bottom:4px"><b>Save every document to a folder automatically.</b> Each document is saved as a backup file (.html) you can reopen here, plus a Word copy (.docx).</div>
-      <div class="dnote"><b>For Google Drive:</b> install <b>Google Drive for desktop</b>, then pick a folder inside it, e.g. <b>Google Drive › My Drive › Dialogue Docs</b>. Drive will back it up and sync it to your other computers.</div>
-      <button class="ditem" id="fsChoose"><b>Choose a folder…</b><small>Make a new folder like “Dialogue Docs”. Your main Documents or Desktop folder may not be allowed.</small></button>`;
+      <div class="dnote"><b>For Google Drive:</b> install <b>Google Drive for desktop</b>, then pick a folder inside it, e.g. <b>Google Drive › My Drive › Sub Translation</b>. Drive will back it up and sync it to your other computers.</div>
+      <button class="ditem" id="fsChoose"><b>Choose a folder…</b><small>Make a new folder like “Sub Translation”. Your main Documents or Desktop folder may not be allowed.</small></button>`;
   } else {
     m.innerHTML = `${fsState === 'needs' ? `<button class="ditem" id="fsReconnect"><b>Reconnect “${esc(dirHandle.name)}”</b><small>Your browser asks again each time you open the editor. Choose “Allow on every visit” if it's offered.</small></button><div class="dsep"></div>` : ''}
       <div class="dnote" style="padding-top:6px">Saving to <b>${esc(dirHandle.name)}</b>${fsLast ? ' · last saved ' + hhmm(fsLast) : ''}</div>
@@ -1324,7 +1326,7 @@ async function reconnectFolder(){
 }
 async function openFromFolder(){
   try {
-    const [fh] = await window.showOpenFilePicker({ startIn: dirHandle || 'documents', types:[{ description:'Dialogue Docs backup', accept:{ 'text/html':['.html','.htm'], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':['.docx'] } }] });
+    const [fh] = await window.showOpenFilePicker({ startIn: dirHandle || 'documents', types:[{ description:'Sub Translation backup', accept:{ 'text/html':['.html','.htm'], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':['.docx'] } }] });
     importFile(await fh.getFile());
   } catch(e){ if (e && e.name !== 'AbortError') toast('Couldn’t open that file.'); }
 }
@@ -1617,7 +1619,7 @@ function docxFiles(bodyXml, numberingXml, title){
   return [
     { name:'[Content_Types].xml', data:`${XML_HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>` },
     { name:'_rels/.rels', data:`${XML_HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>` },
-    { name:'docProps/core.xml', data:`${XML_HEAD}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xmlEsc(title)}</dc:title><dc:creator>Dialogue Docs</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>` },
+    { name:'docProps/core.xml', data:`${XML_HEAD}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xmlEsc(title)}</dc:title><dc:creator>Sub Translation</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>` },
     { name:'word/_rels/document.xml.rels', data:`${XML_HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>` },
     { name:'word/document.xml', data: doc },
     { name:'word/styles.xml', data: styles },
