@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialogue Docs</title>
+<style>
+:root{
+  --bg:#f1f3f4; --chrome:#f9fbfd; --panel:#ffffff; --line:#dadce0; --text:#1f1f1f; --muted:#5f6368; --faint:#9aa0a6;
+  --blue:#1a73e8; --bluebg:#e8f0fe; --bluetx:#0b57d0; --hover:#e1e5ea; --active:#d3e3fd; --tb:#edf2fa;
+  --card:#f1f3f4; --kocard:#eef3fd; --encard:#eefaf1;
+  --ok:#137333; --okbg:#e6f4ea; --red:#d93025; --redbg:#fce8e6; --amber:#b06000; --amberbar:#e37400; --amberbg:#fef7e0;
+  --purple:#8430ce; --purplebg:#f3e8fd; --shadow:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.15);
+  --page-w:794px; --page-h:1123px;
+}
+[data-theme=dark]{
+  --bg:#131314; --chrome:#1b1b1c; --panel:#1e1f20; --line:#3c4043; --text:#e3e3e3; --muted:#a8abb0; --faint:#7d8187;
+  --blue:#8ab4f8; --bluebg:#1f3a5f; --bluetx:#a8c7fa; --hover:#333537; --active:#004a77; --tb:#282a2c;
+  --card:#28292a; --kocard:#1d2a3f; --encard:#1b2e22;
+  --ok:#6dd58c; --okbg:#0f3a1f; --red:#f28b82; --redbg:#4a1d1a; --amber:#fdd663; --amberbar:#fbbc04; --amberbg:#3d3000;
+  --purple:#d7aefb; --purplebg:#3a2350; --shadow:0 1px 3px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font-family:Roboto,"Segoe UI",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--text);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+svg{width:18px;height:18px;fill:currentColor;display:block}
+
+/* ---------- header ---------- */
+header{background:var(--chrome);padding:8px 16px 2px;display:flex;align-items:flex-start;gap:10px}
+.logo{width:34px;height:40px;flex:none;margin-top:2px}
+.titlewrap{flex:1;min-width:0}
+.titlerow{display:flex;align-items:center;gap:8px}
+#docTitle{font-size:18px;border:1px solid transparent;border-radius:4px;padding:2px 6px;width:min(420px,100%);background:transparent}
+#docTitle:hover{border-color:var(--line)}
+#docTitle:focus{outline:none;border-color:var(--blue);background:var(--panel)}
+#saveStatus{font-size:12px;color:var(--muted);white-space:nowrap}
+#saveStatus.warn{color:var(--red)}
+.fswrap{position:relative}
+#fsBtn{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:3px 10px;font-size:12px;cursor:pointer;color:var(--muted);display:inline-flex;align-items:center;gap:5px;white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis}
+#fsBtn:hover{background:var(--hover)}
+#fsBtn.on{color:var(--ok);border-color:transparent;background:var(--okbg)}
+#fsBtn.needs{color:var(--amber);border-color:transparent;background:var(--amberbg);font-weight:600}
+#fsBtn.off{color:var(--bluetx);border-color:var(--bluetx)}
+#fsMenu{min-width:340px}
+#fsMenu .dnote{padding-top:10px}
+.dcheck{display:flex;gap:8px;align-items:center;padding:8px 16px;font-size:14px;cursor:pointer}
+.menubar{display:flex;flex-wrap:wrap;margin:1px 0 0}
+.menubar>button,.menuwrap>button{background:none;border:0;padding:3px 8px;border-radius:4px;font-size:14px;cursor:pointer}
+.menubar>button:hover,.menuwrap>button:hover{background:var(--hover)}
+.menuwrap{position:relative}
+.dropdown{position:absolute;top:100%;left:0;z-index:50;background:var(--panel);border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.3),0 6px 16px rgba(0,0,0,.15);min-width:320px;max-height:70vh;overflow:auto;padding:6px 0;display:none}
+.dropdown.open{display:block}
+.ditem{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 16px;cursor:pointer;font-size:14px}
+.ditem:hover{background:var(--hover)}
+.ditem small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.dsep{height:1px;background:var(--line);margin:6px 0}
+.dlabel{padding:4px 16px 2px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.dnote{padding:8px 16px 6px;font-size:12px;color:var(--muted);line-height:1.55}
+.dnote b{color:var(--text);font-weight:500}
+.docitem{display:flex;align-items:center;gap:8px;padding:7px 14px;cursor:pointer;font-size:14px}
+.docitem:hover{background:var(--hover)}
+.docitem.current{background:var(--bluebg)}
+.docitem .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.docitem .dt{font-size:12px;color:var(--muted);white-space:nowrap}
+.docitem .del{border:0;background:none;color:var(--muted);cursor:pointer;border-radius:4px;padding:2px 6px;font-size:13px}
+.docitem .del:hover{background:var(--redbg);color:var(--red)}
+.hright{display:flex;align-items:center;gap:8px;margin-top:4px}
+.seg{display:inline-flex;background:var(--tb);border-radius:18px;padding:3px}
+.seg button{border:0;background:none;padding:5px 14px;border-radius:15px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted)}
+.seg button.on{background:var(--panel);color:var(--bluetx);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.iconbtn{border:0;background:none;width:34px;height:34px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.iconbtn:hover{background:var(--hover)}
+
+/* ---------- toolbar ---------- */
+.toolbar{margin:4px 12px 8px;background:var(--tb);border-radius:24px;padding:3px 10px;display:flex;align-items:center;gap:1px;flex-wrap:wrap}
+.toolbar button{background:none;border:0;min-width:28px;height:28px;padding:0 5px;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:15px;color:var(--muted)}
+.toolbar button:hover{background:var(--hover)}
+.toolbar button.on{background:var(--active);color:var(--bluetx)}
+.toolbar select{height:28px;border:0;background:none;border-radius:4px;font-size:14px;padding:0 4px;cursor:pointer;color:var(--muted)}
+.toolbar select:hover{background:var(--hover)}
+.toolbar select option{background:var(--panel);color:var(--text)}
+.sep{width:1px;height:20px;background:var(--line);margin:0 5px}
+.colorbtn{position:relative}
+.colorbtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border:0;padding:0}
+.colorbtn .bar{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:1px}
+
+/* ---------- layout ---------- */
+main{flex:1;display:flex;min-height:0}
+#canvas{flex:1;overflow:auto;padding:20px 0 120px;position:relative}
+.page{width:var(--page-w);min-height:var(--page-h);margin:0 auto;background:#fff;box-shadow:var(--shadow);padding:96px}
+[data-theme=dark] .page{filter:invert(.9) hue-rotate(180deg);box-shadow:none}
+
+/* ---------- editor (colors are fixed: the dark theme inverts the whole page) ---------- */
+#editor{outline:none;tab-size:8;tab-size:1in;color:#202124;font-family:Arial,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:11pt;line-height:1.15;min-height:calc(var(--page-h) - 192px);overflow-wrap:break-word;caret-color:#000}
+#editor p,#editor div,#editor li,#editor h1,#editor h2,#editor h3,#editor h4,#editor blockquote,#editor pre{position:relative}
+#editor p,#editor div{margin:0}
+#editor h1{font-size:26pt;font-weight:400;line-height:1.2;margin:0 0 8pt}
+#editor h2{font-size:18pt;font-weight:400;line-height:1.3;margin:18pt 0 6pt}
+#editor h3{font-size:14pt;font-weight:400;line-height:1.3;color:#434343;margin:14pt 0 4pt}
+#editor ul,#editor ol{margin:0;padding-left:28px}
+#editor blockquote{margin:0 0 0 40px}
+#editor [data-cc]::after{content:attr(data-cc);position:absolute;left:100%;top:0;margin-left:16px;font:500 11px/12.65pt Roboto,Arial,sans-serif;color:#9aa0a6;white-space:nowrap;pointer-events:none;user-select:none;-webkit-user-select:none}
+#editor .dd-over{background:#fce8e6;box-shadow:0 0 0 2px #fce8e6;border-radius:2px}
+#editor .dd-over::after{color:#d93025;font-weight:700}
+#editor .dd-tall::before{content:"";position:absolute;left:-16px;top:2px;bottom:2px;width:4px;border-radius:2px;background:#e37400}
+#editor.no-badges [data-cc]::after{display:none}
+#editor .dd-flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%{outline:3px solid #1a73e8;outline-offset:2px}100%{outline:3px solid transparent;outline-offset:2px}}
+::highlight(dd-find){background:#fde293;color:#202124}
+::highlight(dd-find-cur){background:#f29900;color:#fff}
+::highlight(dd-speaker){color:#1967d2;background-color:#e8f0fe}
+::highlight(dd-avoid){background:#f3e8fd;color:#8430ce;text-decoration:underline wavy #a142f4}
+
+/* ---------- outline ---------- */
+#outline{width:250px;flex:none;overflow:auto;padding:18px 8px 60px 12px;font-size:13px}
+.ol-head{display:flex;justify-content:space-between;align-items:center;padding:0 4px 10px 10px}
+.ol-head span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ol-head .iconbtn{width:28px;height:28px}
+.ol-item{display:flex;gap:6px;align-items:center;padding:6px 10px;border-radius:0 16px 16px 0;cursor:pointer;border-left:3px solid transparent;line-height:1.35}
+.ol-item:hover{background:var(--hover)}
+.ol-item.on{color:var(--bluetx);border-left-color:var(--bluetx);background:var(--bluebg)}
+.ol-item .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ol-item.l0{font-weight:600;font-size:14px}
+.ol-item.l2 .t{padding-left:14px} .ol-item.l3 .t{padding-left:28px}
+.ol-item .bad{flex:none;font-size:11px;font-weight:700;color:var(--red);background:var(--redbg);border-radius:9px;padding:0 6px;line-height:17px}
+.ol-empty{color:var(--muted);padding:6px 10px;line-height:1.55}
+
+/* ---------- find bar ---------- */
+#findBar{position:sticky;top:0;z-index:20;margin:-20px auto 12px;width:var(--page-w);display:none;justify-content:flex-end}
+#findBar.open{display:flex}
+.findbox{background:var(--panel);border-radius:0 0 8px 8px;box-shadow:0 2px 6px rgba(0,0,0,.3);padding:10px 12px;display:grid;grid-template-columns:auto auto;gap:6px 8px;align-items:center;font-size:13px}
+.findbox input[type=text]{width:220px;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.findbox input[type=text]:focus{outline:none;border-color:var(--blue)}
+.findbox .row{display:flex;gap:6px;align-items:center}
+.findbox button{border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:5px 10px;cursor:pointer;font-size:13px}
+.findbox button:hover{background:var(--hover)}
+.findbox button.x{border:0;padding:4px 8px;font-size:16px;color:var(--muted)}
+#findCount{color:var(--muted);min-width:64px}
+
+/* ---------- columns view ---------- */
+#colView{flex:1;overflow:auto;padding:20px 24px 80px}
+.colwrap{max-width:1180px;margin:0 auto;background:var(--panel);border-radius:10px;box-shadow:var(--shadow)}
+.colhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.colhead .hint{color:var(--muted);font-size:13px}
+table.cols{width:100%;border-collapse:collapse;font-family:Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:14px}
+table.cols th{position:sticky;top:-20px;background:var(--card);text-align:left;padding:9px 10px;font:600 12px Roboto,Arial,sans-serif;color:var(--muted);border-bottom:1px solid var(--line);z-index:1}
+table.cols td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+table.cols tr.row{cursor:pointer}
+table.cols tr.row:hover td{background:var(--hover)}
+table.cols tr.scene td{background:var(--card);font-weight:600;font-size:13px;padding:7px 10px}
+table.cols td.spk{white-space:nowrap;color:#1967d2;font-weight:600;width:1%}
+[data-theme=dark] table.cols td.spk{color:var(--bluetx)}
+table.cols td.num{color:var(--faint);width:44px;text-align:right;font-variant-numeric:tabular-nums}
+table.cols td.ko,table.cols td.en{width:38%}
+table.cols td.met{white-space:nowrap;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.enl{display:block;border-radius:3px}
+.enl.over{background:var(--redbg);color:var(--red)}
+.enl .cnt{font-size:11px;color:var(--faint);margin-left:6px;font-family:Roboto,Arial,sans-serif}
+.enl.over .cnt{color:var(--red);font-weight:700}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:10px;padding:1px 7px;margin:0 4px 3px 0;white-space:nowrap}
+.tag.ok{background:var(--okbg);color:var(--ok)} .tag.r{background:var(--redbg);color:var(--red)} .tag.a{background:var(--amberbg);color:var(--amber)} .tag.p{background:var(--purplebg);color:var(--purple)}
+.empty{color:var(--faint);font-style:italic}
+.colempty{padding:40px;text-align:center;color:var(--muted)}
+
+/* ---------- sidebar ---------- */
+aside{width:320px;flex:none;background:var(--panel);border-left:1px solid var(--line);overflow:auto;font-size:13px}
+.tabs{display:flex;position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);z-index:2}
+.tab{flex:1;border:0;background:none;padding:12px 8px 10px;cursor:pointer;font-weight:500;color:var(--muted);border-bottom:3px solid transparent}
+.tab.on{color:var(--bluetx);border-bottom-color:var(--bluetx)}
+.tab .pill{display:inline-block;min-width:18px;font-size:11px;padding:0 5px;border-radius:9px;background:var(--card);color:var(--muted);margin-left:4px}
+.tabbody{padding:12px 16px 40px}
+aside h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;font-weight:600}
+aside h3:first-child{margin-top:4px}
+.big{display:flex;align-items:baseline;justify-content:space-between;padding:8px 10px;border-radius:8px;background:var(--card);margin-bottom:6px}
+.big .lbl{color:var(--muted)}
+.big .num{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
+.ko .big{background:var(--kocard)} .en .big{background:var(--encard)}
+.stat{display:flex;justify-content:space-between;padding:4px 10px;color:var(--muted)}
+.stat b{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+.check{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:8px;margin-bottom:6px;background:var(--okbg);color:var(--ok)}
+.check.bad{background:var(--redbg);color:var(--red)}
+.check.warn{background:var(--amberbg);color:var(--amber)}
+.check.pur{background:var(--purplebg);color:var(--purple)}
+.check b{font-size:16px}
+#issueList{list-style:none;margin:4px 0 0;padding:0;max-height:240px;overflow:auto}
+#issueList li{padding:6px 8px;border-radius:6px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+#issueList li:hover{background:var(--hover)}
+#issueList .n{font-weight:700;color:var(--red);flex:none;font-variant-numeric:tabular-nums}
+#issueList .n.t{color:var(--amber)} #issueList .n.p{color:var(--purple)}
+#issueList .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sbtn{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:5px 12px;cursor:pointer;font-size:13px;color:var(--bluetx);font-weight:500}
+.sbtn:hover{background:var(--bluebg)}
+.sbtn.primary{background:var(--blue);border-color:var(--blue);color:var(--panel)}
+.sbtn.primary:hover{filter:brightness(1.08)}
+#selBox{display:none;border:1px solid var(--active);border-radius:8px;padding:6px 0}
+#selBox.show{display:block}
+.setting{display:flex;justify-content:space-between;align-items:center;padding:4px 2px;gap:8px}
+.setting input[type=number],.setting select{width:84px;padding:4px 6px;border:1px solid var(--line);border-radius:4px;background:var(--panel);text-align:right}
+details{margin-top:14px;color:var(--muted);line-height:1.5}
+details summary{cursor:pointer;color:var(--text);font-weight:500}
+details ul{padding-left:18px;margin:6px 0}
+.hint{color:var(--muted);line-height:1.5;margin:4px 0 0}
+
+/* glossary */
+#gForm{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--card)}
+#gForm label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
+#gForm input,#gForm textarea,#gSearch,#gImportDoc{display:block;width:100%;margin-top:3px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:14px}
+#gForm textarea{resize:vertical;font-size:13px}
+#gForm input:focus,#gForm textarea:focus,#gSearch:focus{outline:none;border-color:var(--blue)}
+#gSearch{margin:12px 0 8px}
+.gitem{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px;cursor:pointer;position:relative}
+.gitem:hover{border-color:var(--blue)}
+.gitem.bad{border-color:var(--purple)}
+.gtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:15px;font-family:Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.gko{font-weight:600}
+.garrow{color:var(--faint);font-size:12px}
+.gen{color:var(--bluetx);font-weight:500}
+.gnotes{color:var(--muted);margin-top:4px;line-height:1.45;white-space:pre-wrap}
+.gmeta{color:var(--faint);font-size:12px;margin-top:5px}
+.gmeta .gbad{color:var(--purple);font-weight:600}
+.gact{display:flex;gap:2px;margin-top:6px}
+.gact button{border:0;background:none;color:var(--bluetx);font-size:12px;font-weight:500;padding:3px 7px;border-radius:5px;cursor:pointer}
+.gact button:hover{background:var(--bluebg)}
+.gact button.d{color:var(--muted)} .gact button.d:hover{background:var(--redbg);color:var(--red)}
+.gempty{color:var(--muted);text-align:center;padding:18px 6px;line-height:1.5}
+
+#toast{position:fixed;left:24px;bottom:24px;background:#323232;color:#fff;padding:10px 16px;border-radius:6px;font-size:14px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:100;max-width:420px}
+#toast.show{opacity:1;transform:none}
+
+@media (max-width:1180px){ aside{width:280px} #outline{width:200px} }
+@media (max-width:960px){
+  main{flex-direction:column}
+  #outline{display:none!important}
+  aside{width:auto;border-left:0;border-top:1px solid var(--line);max-height:42vh}
+  .page,#findBar{width:auto;margin-left:8px;margin-right:8px}
+  .page{padding:48px 64px 48px 40px}
+}
+@media print{
+  header,.toolbar,aside,#findBar,#toast,#colView,#outline{display:none!important}
+  body,main,#canvas{display:block;overflow:visible;height:auto;background:#fff;padding:0}
+  .page{box-shadow:none;width:auto;min-height:0;padding:0;zoom:1!important;filter:none!important}
+  #editor{min-height:0}
+  #editor [data-cc]::after,#editor .dd-tall::before{display:none}
+  #editor .dd-over{background:none;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="logo" viewBox="0 0 34 40"><path d="M2 0h21l11 11v26a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V2a2 2 0 0 1 2-2z" fill="#2684fc"/><path d="M23 0l11 11h-8a3 3 0 0 1-3-3z" fill="#a1c2fa"/><rect x="8" y="18" width="18" height="2.4" rx="1" fill="#fff"/><rect x="8" y="23.5" width="18" height="2.4" rx="1" fill="#fff"/><rect x="8" y="29" width="12" height="2.4" rx="1" fill="#fff"/></svg>
+  <div class="titlewrap">
+    <div class="titlerow">
+      <input id="docTitle" type="text" value="Untitled document" aria-label="Document title" spellcheck="false">
+      <span id="saveStatus"></span>
+      <span class="menuwrap fswrap"><button id="fsBtn" class="off" title="Auto-save to a folder on your computer or in Google Drive">Set up auto-save</button><div class="dropdown" id="fsMenu"></div></span>
+    </div>
+    <nav class="menubar">
+      <button id="mNew" title="New document">New</button>
+      <button id="mOpen" title="Open a .docx, .html or .txt file">Open file…</button>
+      <span class="menuwrap"><button id="mDocs" title="Documents saved in this browser">My documents ▾</button><div class="dropdown" id="docsMenu"></div></span>
+      <span class="menuwrap"><button id="mDownload">Download ▾</button>
+        <div class="dropdown" id="dlMenu">
+          <div class="dlabel">Document</div>
+          <button class="ditem" id="dDocx"><b>Word (.docx)</b><small>Opens in Word, 한글 (Hangul), Pages and Google Docs</small></button>
+          <button class="ditem" id="dPdf"><b>PDF</b><small>Pick “Save as PDF” in the print window</small></button>
+          <button class="ditem" id="dHtml"><b>Backup copy (.html)</b><small>Reopen it here later with Open file</small></button>
+          <div class="dsep"></div>
+          <div class="dlabel">Side by side (Korean | English)</div>
+          <button class="ditem" id="dTable"><b>Word table (.docx)</b><small>Two-column table, one row per line</small></button>
+          <button class="ditem" id="dXlsx"><b>Spreadsheet (.xlsx)</b><small>For Excel or Google Sheets, with a glossary tab</small></button>
+          <div class="dsep"></div>
+          <div class="dnote"><b>Need .hwp?</b> Download the .docx, open it in 한글, then go to 파일 › 다른 이름으로 저장하기 and pick 한글 문서 (*.hwp).<br><b>Need Pages?</b> Open the .docx in Pages and it converts on its own.</div>
+        </div>
+      </span>
+      <button id="mCopyDocs" title="Copy the whole document, ready to paste into Google Docs">Copy for Google Docs</button>
+      <button id="mFind" title="Find and replace (Ctrl+F)">Find &amp; replace</button>
+    </nav>
+  </div>
+  <div class="hright">
+    <div class="seg" role="tablist" aria-label="View">
+      <button id="vDoc" class="on">Document</button>
+      <button id="vCols">Columns</button>
+    </div>
+    <button class="iconbtn" id="themeBtn" title="Switch to dark mode"></button>
+  </div>
+  <input id="fileInput" type="file" accept=".docx,.html,.htm,.txt" hidden>
+  <input id="gCsvFile" type="file" accept=".csv,.txt" hidden>
+</header>
+
+<div class="toolbar" id="toolbar">
+  <button id="tOutline" title="Show outline (headings)"><svg viewBox="0 0 24 24"><path d="M3 9h14V7H3v2zm0 4h14v-2H3v2zm0 4h14v-2H3v2zm16 0h2v-2h-2v2zm0-10v2h2V7h-2zm0 6h2v-2h-2v2z"/></svg></button>
+  <span class="sep"></span>
+  <button data-cmd="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
+  <button data-cmd="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></svg></button>
+  <button id="tPrint" title="Print (Ctrl+P)"><svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg></button>
+  <select id="zoom" title="Zoom">
+    <option value="0.5">50%</option><option value="0.75">75%</option><option value="0.9">90%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option>
+  </select>
+  <span class="sep"></span>
+  <select id="blockStyle" title="Styles">
+    <option value="p">Normal text</option><option value="h1">Title</option><option value="h2">Heading 1</option><option value="h3">Heading 2</option>
+  </select>
+  <span class="sep"></span>
+  <select id="fontName" title="Font">
+    <option value="Arial">Arial</option>
+    <option value="Malgun Gothic">Malgun Gothic</option>
+    <option value="Nanum Gothic">Nanum Gothic</option>
+    <option value="Batang">Batang</option>
+    <option value="Times New Roman">Times New Roman</option>
+    <option value="Georgia">Georgia</option>
+    <option value="Verdana">Verdana</option>
+    <option value="Courier New">Courier New</option>
+  </select>
+  <span class="sep"></span>
+  <select id="fontSize" title="Font size">
+    <option>8</option><option>9</option><option>10</option><option selected>11</option><option>12</option><option>14</option><option>18</option><option>24</option><option>30</option><option>36</option>
+  </select>
+  <span class="sep"></span>
+  <button data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+  <button data-cmd="italic" title="Italic (Ctrl+I)"><i style="font-family:Georgia,serif">I</i></button>
+  <button data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+  <button data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+  <button class="colorbtn" title="Text color"><b style="font-size:15px;margin-top:-4px">A</b><span class="bar" id="fcBar" style="background:#000"></span><input type="color" id="foreColor" value="#000000"></button>
+  <button class="colorbtn" title="Highlight color"><svg viewBox="0 0 24 24" style="margin-top:-4px"><path d="M16.24 3.56 21.19 8.5l-9.9 9.9H6.34v-4.95l9.9-9.9zM8.34 15.4h2.12l7.9-7.9-2.12-2.12-7.9 7.9v2.12z"/></svg><span class="bar" id="hlBar" style="background:#ffff00"></span><input type="color" id="hiliteColor" value="#ffff00"></button>
+  <span class="sep"></span>
+  <button data-cmd="justifyLeft" title="Left align"><svg viewBox="0 0 24 24"><path d="M15 15H3v2h12v-2zm0-8H3v2h12V7zM3 13h18v-2H3v2zm0 8h18v-2H3v2zM3 3v2h18V3H3z"/></svg></button>
+  <button data-cmd="justifyCenter" title="Center align"><svg viewBox="0 0 24 24"><path d="M7 15v2h10v-2H7zm-4 6h18v-2H3v2zm0-8h18v-2H3v2zm4-6v2h10V7H7zM3 3v2h18V3H3z"/></svg></button>
+  <button data-cmd="justifyRight" title="Right align"><svg viewBox="0 0 24 24"><path d="M3 21h18v-2H3v2zm6-4h12v-2H9v2zm-6-4h18v-2H3v2zm6-4h12V7H9v2zM3 3v2h18V3H3z"/></svg></button>
+  <button data-cmd="justifyFull" title="Justify"><svg viewBox="0 0 24 24"><path d="M3 21h18v-2H3v2zm0-4h18v-2H3v2zm0-4h18v-2H3v2zm0-4h18V7H3v2zm0-6v2h18V3H3z"/></svg></button>
+  <span class="sep"></span>
+  <button data-cmd="insertUnorderedList" title="Bulleted list"><svg viewBox="0 0 24 24"><path d="M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6 4.83 4.5 4 4.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z"/></svg></button>
+  <button data-cmd="insertOrderedList" title="Numbered list"><svg viewBox="0 0 24 24"><path d="M2 17h2v.5H3v1h1v.5H2v1h3v-4H2v1zm1-9h1V4H2v1h1v3zm-1 3h1.8L2 13.1v.9h3v-1H3.2L5 10.9V10H2v1zm5-6v2h14V5H7zm0 14h14v-2H7v2zm0-6h14v-2H7v2z"/></svg></button>
+  <button data-cmd="outdent" title="Decrease indent"><svg viewBox="0 0 24 24"><path d="M11 17h10v-2H11v2zm-8-5 4 4V8l-4 4zm0 9h18v-2H3v2zM3 3v2h18V3H3zm8 6h10V7H11v2zm0 4h10v-2H11v2z"/></svg></button>
+  <button data-cmd="indent" title="Increase indent"><svg viewBox="0 0 24 24"><path d="M3 21h18v-2H3v2zM3 8v8l4-4-4-4zm8 9h10v-2H11v2zM3 3v2h18V3H3zm8 6h10V7H11v2zm0 4h10v-2H11v2z"/></svg></button>
+  <button data-cmd="removeFormat" title="Clear formatting"><svg viewBox="0 0 24 24"><path d="M3.27 5 2 6.27l6.97 6.97L6.5 19h3l1.57-3.66L16.73 21 18 19.73 3.55 5.27 3.27 5zM6 5v.18L8.82 8h2.4l-.72 1.68 2.1 2.1L14.21 8H20V5H6z"/></svg></button>
+  <span class="sep"></span>
+  <button id="tFind" title="Find and replace (Ctrl+F)"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+</div>
+
+<main>
+  <nav id="outline" aria-label="Document outline">
+    <div class="ol-head"><span>Outline</span><button class="iconbtn" id="olClose" title="Hide outline">✕</button></div>
+    <div id="olList"></div>
+  </nav>
+  <div id="canvas">
+    <div id="findBar">
+      <div class="findbox">
+        <input type="text" id="findInput" placeholder="Find" spellcheck="false">
+        <div class="row"><span id="findCount"></span><button id="findPrev" title="Previous (Shift+Enter)">↑</button><button id="findNext" title="Next (Enter)">↓</button><button class="x" id="findClose" title="Close (Esc)">✕</button></div>
+        <input type="text" id="replaceInput" placeholder="Replace with" spellcheck="false">
+        <div class="row"><button id="replaceOne">Replace</button><button id="replaceAll">Replace all</button><label><input type="checkbox" id="matchCase"> Match case</label></div>
+      </div>
+    </div>
+    <div class="page" id="page">
+      <div id="editor" contenteditable="true" spellcheck="true" lang="en"></div>
+    </div>
+  </div>
+
+  <div id="colView" hidden>
+    <div class="colwrap">
+      <div class="colhead">
+        <span class="hint">Each Korean line next to its English. Edit in Document view, then click a row to jump there.</span>
+        <div class="btnrow" style="margin:0">
+          <button class="sbtn" id="cCopy">Copy for Google Sheets</button>
+          <button class="sbtn" id="cXlsx">Download .xlsx</button>
+          <button class="sbtn" id="cDocx">Download Word table</button>
+        </div>
+      </div>
+      <table class="cols" id="colTable">
+        <thead><tr><th style="text-align:right">#</th><th>Speaker</th><th>Korean</th><th>English</th><th>Counts</th><th>Check</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <aside>
+    <div class="tabs">
+      <button class="tab on" data-tab="counts">Counts &amp; checks</button>
+      <button class="tab" data-tab="gloss">Glossary<span class="pill" id="glossN">0</span></button>
+    </div>
+
+    <section class="tabbody" id="tabCounts">
+      <h3>Korean source</h3>
+      <div class="ko">
+        <div class="big"><span class="lbl">Characters (no spaces)</span><span class="num" id="sKoNo">0</span></div>
+        <div class="stat"><span>Characters (with spaces)</span><b id="sKoWith">0</b></div>
+        <div class="stat"><span>Hangul only</span><b id="sHangul">0</b></div>
+        <div class="stat"><span>Korean lines</span><b id="sKoLines">0</b></div>
+        <div class="stat" title="Names at the start of a line (shown in blue) are not counted"><span>Speaker names (not counted)</span><b id="sSpk">0</b></div>
+      </div>
+      <h3>English translation</h3>
+      <div class="en">
+        <div class="big"><span class="lbl">Words</span><span class="num" id="sEnWords">0</span></div>
+        <div class="stat"><span>Characters (with spaces)</span><b id="sEnChars">0</b></div>
+        <div class="stat"><span>Characters (no spaces)</span><b id="sEnNo">0</b></div>
+        <div class="stat"><span>English lines</span><b id="sEnLines">0</b></div>
+      </div>
+      <div class="btnrow"><button class="sbtn" id="copyCounts">Copy counts</button></div>
+
+      <h3>Subtitle checks</h3>
+      <div class="check" id="cOver"><span>Lines over <span class="maxC">37</span> characters</span><b id="nOver">0</b></div>
+      <div class="check" id="cTall"><span>Subtitles over <span class="maxL">2</span> lines</span><b id="nTall">0</b></div>
+      <div class="check" id="cSpell"><span>Glossary spelling flags</span><b id="nSpell">0</b></div>
+      <ul id="issueList"></ul>
+      <div class="btnrow"><button class="sbtn" id="nextIssue">Go to next issue</button></div>
+
+      <h3>Selection</h3>
+      <div id="selBox">
+        <div class="stat"><span>Korean characters (no spaces)</span><b id="xKoNo">0</b></div>
+        <div class="stat"><span>Korean characters (with spaces)</span><b id="xKoWith">0</b></div>
+        <div class="stat"><span>English words</span><b id="xEnWords">0</b></div>
+        <div class="stat"><span>English characters (with spaces)</span><b id="xEnChars">0</b></div>
+        <div class="stat"><span>English characters (no spaces)</span><b id="xEnNo">0</b></div>
+      </div>
+      <div id="selHint" class="hint">Select text to count just that part.</div>
+
+      <h3>Settings</h3>
+      <div class="setting"><label for="setMax">Max characters per line</label><input type="number" id="setMax" min="10" max="99" value="37"></div>
+      <div class="setting"><label for="setLines">Max lines per subtitle</label><input type="number" id="setLines" min="1" max="9" value="2"></div>
+      <div class="setting"><label for="setPaper">Paper size</label><select id="setPaper"><option value="A4">A4</option><option value="Letter">Letter</option></select></div>
+      <div class="setting"><label for="setTrim">Remove spaces at the end of lines</label><input type="checkbox" id="setTrim" checked></div>
+      <div class="setting"><label for="setEllipsis">Turn ... into … (U+2026)</label><input type="checkbox" id="setEllipsis" checked></div>
+      <div class="setting"><label for="setSpeakers">Leave speaker names out of counts</label><input type="checkbox" id="setSpeakers" checked></div>
+      <div class="setting"><label for="setBadges">Show counts in margin</label><input type="checkbox" id="setBadges" checked></div>
+
+      <details>
+        <summary>How counting works</summary>
+        <ul>
+          <li>A line with any Hangul counts as <b>Korean</b>. A line with English letters and no Hangul counts as <b>English</b>. Korean and English are never mixed in the totals.</li>
+          <li><b>...</b> is turned into the single <b>…</b> character (U+2026) as you type, paste or open a file. You can switch this off in Settings. Either way, an ellipsis counts as one character.</li>
+          <li>Counts are shown both with and without spaces. Punctuation is always counted. Spaces at the start or end of a line are never counted, and spaces at the end are deleted when you move off the line, paste, open a file, copy or download. You can switch that off in Settings. The 37-character check uses the count with spaces.</li>
+          <li>Each paragraph is a line. Press <b>Shift+Enter</b> for a second subtitle line inside the same paragraph. English lines in a row make up one subtitle. A Korean line, blank line or heading ends it.</li>
+          <li><b>Speaker names</b> at the start of a line show in blue and are left out of every count and the 37-character check. A name is picked up when it's followed by a Tab (or 2+ spaces), a colon (<b>민지: …</b>), or brackets (<b>[민지] …</b>). A name on a line of its own also counts once it has been seen as a speaker elsewhere, or if it's in your glossary.</li>
+          <li><b>Two speakers in one subtitle:</b> put the Korean lines right under each other (no blank line), then the English with a dash on each line (<b>- It's because you didn't do it.</b> / <b>- Didn't do what?</b>). Columns view and the exports keep them in one row.</li>
+          <li>Titles and headings are ignored. Use them for scene names and notes.</li>
+          <li>The margin shows each line's count. Korean lines show characters without spaces (자).</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="tabbody" id="tabGloss" hidden>
+      <p class="hint" style="margin-top:2px">Approved spellings for names and terms in this document. Click an entry to find it in the text. Spellings you list under “Flag these” are underlined in purple wherever they show up.</p>
+      <div class="btnrow"><button class="sbtn primary" id="gAddBtn">＋ Add name or term</button></div>
+      <form id="gForm" hidden autocomplete="off">
+        <label>Korean<input id="gKo" placeholder="김민지" lang="ko"></label>
+        <label>English (approved spelling)<input id="gEn" placeholder="Kim Min-ji"></label>
+        <label>Notes<textarea id="gNotes" rows="2" placeholder="Lead's younger sister. Given name only in dialogue."></textarea></label>
+        <label>Flag these spellings (comma-separated)<input id="gAvoid" placeholder="Minjee, Min Ji, Minji"></label>
+        <div class="btnrow"><button type="submit" class="sbtn primary" id="gSave">Add</button><button type="button" class="sbtn" id="gCancel">Cancel</button></div>
+      </form>
+      <input id="gSearch" type="search" placeholder="Search glossary">
+      <div id="gList"></div>
+      <h3>Import &amp; export</h3>
+      <select id="gImportDoc"><option value="">Copy names from another document…</option></select>
+      <div class="btnrow"><button class="sbtn" id="gImportCsv">Import CSV</button><button class="sbtn" id="gExportCsv">Export CSV</button></div>
+      <p class="hint">CSV columns: Korean, English, Notes, Flag spellings. You can keep your name list in Google Sheets or Excel and import it here.</p>
+    </section>
+  </aside>
+</main>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const editor = $('#editor');
+const page = $('#page');
+
+/* ================= counting rules ================= */
+const BLOCK_SEL = 'p,div,li,h1,h2,h3,h4,h5,h6,blockquote,pre,td,th';
+const STRUCT_SEL = BLOCK_SEL + ',ul,ol,table,hr';
+const HEADING_SEL = 'h1,h2,h3,h4,h5,h6';
+const HANGUL_SRC = '[\\u1100-\\u11FF\\u3130-\\u318F\\uA960-\\uA97F\\uAC00-\\uD7A3\\uD7B0-\\uD7FF]';
+const HANGUL = new RegExp(HANGUL_SRC);
+const HANGUL_G = new RegExp(HANGUL_SRC, 'g');
+const LATIN = /[A-Za-z]/;
+const WORD = /[A-Za-z0-9\u00C0-\u024F]+(?:['\u2019\-][A-Za-z0-9\u00C0-\u024F]+)*/g;
+
+function normalize(s){
+  return s.replace(/[\u00A0\u2007\u202F\t]/g, ' ')
+          .replace(/[\u200B\u200C\u200D\uFEFF]/g, '')
+          .replace(/\.{3}/g, '\u2026');           // "..." -> "…" (one character)
+}
+function charLen(s){ return Array.from(s).length; }
+function classify(line){
+  if (HANGUL.test(line)) return 'ko';
+  if (LATIN.test(line)) return 'en';
+  return 'none';
+}
+/* ----- speaker names: "민지<Tab>대사", "민지: 대사", "[민지] 대사", or a name on its own line ----- */
+const NAME_SRC = "\\p{L}[\\p{L}\\p{N} ·\\-_#'’.]{0,15}?(?:\\s*[(（][^)）\\n]{1,12}[)）])?";
+let RE_GAP = null, RE_COLON = null;
+try {
+  RE_GAP = new RegExp('^(' + NAME_SRC + ')(?<![.?!,…~])(?:\\t+|[ \\u00A0\\u2007\\u202F\\u3000]{2,}|\\u3000)\\s*(\\S.*)$', 'u');
+  RE_COLON = new RegExp('^(' + NAME_SRC + ')\\s*[:：]\\s*(\\S.*)$', 'u');
+} catch(e){}
+const RE_BRACKET = /^([\[【［〈<]\s*([^\]】］〉>\n]{1,20}?)\s*[\]】］〉>])\s*(.*)$/;
+let knownSpeakers = new Set(), glossEnNames = new Set();
+function speakerNameOk(n){ n = n.trim(); return n.length > 0 && n.length <= 20 && n.split(/\s+/).length <= 3; }
+function isCaps(n){ return /[A-Za-z]/.test(n) && n === n.toUpperCase(); }
+function detectSpeaker(raw, learning){
+  if (!store.settings.speakers) return null;
+  const lead = raw.match(/^[\s\u00A0\u3000]*/)[0].length;
+  const s = raw.slice(lead);
+  const koLine = HANGUL.test(s);
+  const trusted = n => koLine || isCaps(n) || glossEnNames.has(n.trim()) || knownSpeakers.has(n.trim());
+  let m;
+  if ((m = RE_BRACKET.exec(s)) && speakerNameOk(m[2])) return { name: m[2].trim(), start: lead, end: lead + m[1].length, body: m[3] };
+  if (RE_GAP && (m = RE_GAP.exec(s)) && speakerNameOk(m[1]) && trusted(m[1])) return { name: m[1].trim(), start: lead, end: lead + m[1].length, body: m[2] };
+  if (RE_COLON && (m = RE_COLON.exec(s)) && speakerNameOk(m[1]) && trusted(m[1])){ const ci = s.search(/[:：]/); return { name: m[1].trim(), start: lead, end: lead + ci + 1, body: m[2] }; }
+  if (!learning){
+    const t = s.replace(/[\s\u00A0\u3000]+$/, '');
+    if (t && t.length <= 20 && knownSpeakers.has(t)) return { name: t, start: lead, end: lead + t.length, body: '' };
+  }
+  return null;
+}
+function gatherSpeakers(){
+  knownSpeakers = new Set(); glossEnNames = new Set();
+  for (const e of gloss){ if (e.ko) knownSpeakers.add(e.ko.trim()); if (e.en){ knownSpeakers.add(e.en.trim()); glossEnNames.add(e.en.trim()); } }
+  if (!store.settings.speakers) return;
+  for (const b of getBlocks()){
+    if (b.closest(HEADING_SEL)) continue;
+    for (const raw of elText(b).split('\n')){ if (!HANGUL.test(raw)) continue; const sp = detectSpeaker(raw, true); if (sp) knownSpeakers.add(sp.name); }
+  }
+}
+function lineInfo(raw){
+  const sp = detectSpeaker(raw);
+  const bodyRaw = sp ? sp.body : raw;
+  const text = normalize(bodyRaw).trim();
+  let kind = classify(text);
+  if (sp && !text) kind = 'speaker';
+  const shown = bodyRaw.replace(/[\u00A0\u2007\u202F\t]/g, ' ').replace(/[\u200B\u200C\u200D\uFEFF]/g, '').trim();
+  const info = { kind, text, shown, chars: charLen(text), noSpace: charLen(text.replace(/\s+/g, '')), speaker: sp ? sp.name : '', spStart: sp ? sp.start : 0, spEnd: sp ? sp.end : 0 };
+  info.hangul = kind === 'ko' ? (text.match(HANGUL_G) || []).length : 0;
+  info.words  = kind === 'en' ? (text.match(WORD) || []).length : 0;
+  return info;
+}
+function countText(str){
+  const t = { koNo:0, koWith:0, enWords:0, enChars:0, enNo:0 };
+  for (const raw of str.split(/\r?\n/)){
+    const l = lineInfo(raw);
+    if (!l.text) continue;
+    if (l.kind === 'ko'){ t.koNo += l.noSpace; t.koWith += l.chars; }
+    else if (l.kind === 'en'){ t.enWords += l.words; t.enChars += l.chars; t.enNo += l.noSpace; }
+  }
+  return t;
+}
+// Text of an element with <br> and nested blocks as line breaks. Works even when the editor is hidden (innerText doesn't).
+function elText(el, map){
+  let out = '';
+  const nl = () => { out += '\n'; if (map) map.push(null); };
+  const walk = n => {
+    for (const ch of n.childNodes){
+      if (ch.nodeType === 3){
+        const d = ch.data;
+        for (let i = 0; i < d.length; i++){
+          const c = d[i];
+          if (c === ' ' || c === '\n' || c === '\r'){
+            const last = out[out.length - 1];
+            if (last === ' ') continue;
+            out += ' '; if (map) map.push([ch, i]);
+          } else { out += c; if (map) map.push([ch, i]); }
+        }
+      } else if (ch.nodeType === 1){
+        if (ch.tagName === 'BR') nl();
+        else if (ch.matches(BLOCK_SEL + ',ul,ol,tr')){ nl(); walk(ch); nl(); }
+        else walk(ch);
+      }
+    }
+  };
+  walk(el);
+  return out;
+}
+function blockLines(b){
+  const out = []; let pos = 0;
+  for (const raw of elText(b).split('\n')){ const l = lineInfo(raw); l.pos = pos; pos += raw.length + 1; if (l.text.length || l.kind === 'speaker') out.push(l); }
+  return out;
+}
+
+/* ================= storage ================= */
+const STORE_KEY = 'dialogueDocs.v1';
+const DEFAULT_SETTINGS = { maxChars:37, maxLines:2, badges:true, paper:'A4', theme:null, outline:true, speakers:true, ellipsis:true, fsDocx:true, trimEnds:true };
+let store = { docs:{}, current:null, files:{}, settings:Object.assign({}, DEFAULT_SETTINGS) };
+let storageOK = true;
+function loadStore(){
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw){ const s = JSON.parse(raw); store = Object.assign(store, s); store.settings = Object.assign({}, DEFAULT_SETTINGS, s.settings || {}); }
+  } catch(e){ storageOK = false; }
+}
+function persist(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); storageOK = true; return true; }
+  catch(e){ storageOK = false; return false; }
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ================= helpers ================= */
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function xmlEsc(s){ return esc(String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')); }
+function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function safeName(s){ return (s || 'document').replace(/[\\/:*?"<>|#&'%]/g, '').replace(/\s+/g, ' ').trim() || 'document'; }
+function docName(){ return safeName($('#docTitle').value || 'Untitled document'); }
+function download(blob, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast('Downloading “' + name + '”');
+}
+function fmt(n){ return (n || 0).toLocaleString('en-US'); }
+function splitList(s){ return String(s || '').split(/[,;，、\n]/).map(x => x.trim()).filter(Boolean); }
+function countSub(hay, needle){ if (!needle) return 0; let n = 0, i = 0; while ((i = hay.indexOf(needle, i)) !== -1){ n++; i += needle.length; } return n; }
+function wordRe(w, ci){
+  const src = escRe(w);
+  try { return new RegExp('(?<![\\p{L}\\p{N}])' + src + '(?![\\p{L}\\p{N}])', 'gu' + (ci ? 'i' : '')); }
+  catch(e){ return new RegExp('\\b' + src + '\\b', 'g' + (ci ? 'i' : '')); }
+}
+
+function sanitize(html){
+  const doc = new DOMParser().parseFromString('<body>' + html + '</body>', 'text/html');
+  doc.body.querySelectorAll('script,style,iframe,object,embed,link,meta,base,form,input,button,textarea,select,title').forEach(n => n.remove());
+  doc.body.querySelectorAll('*').forEach(el => {
+    for (const a of Array.from(el.attributes)){
+      const n = a.name.toLowerCase();
+      if (n.startsWith('on') || n === 'contenteditable' || ((n === 'href' || n === 'src') && /^\s*javascript:/i.test(a.value))) el.removeAttribute(a.name);
+    }
+  });
+  return doc.body.innerHTML;
+}
+function cleanHTML(){
+  const c = editor.cloneNode(true);
+  c.querySelectorAll('[data-cc]').forEach(el => el.removeAttribute('data-cc'));
+  c.querySelectorAll('[class]').forEach(el => {
+    el.classList.remove('dd-ko','dd-en','dd-over','dd-tall','dd-flash','dd-spell');
+    if (!el.classList.length) el.removeAttribute('class');
+  });
+  return c.innerHTML;
+}
+function textToHtml(t){ return t.split(/\r?\n/).map(l => l.trim() ? '<p>' + esc(l) + '</p>' : '<p><br></p>').join(''); }
+
+/* ================= document management ================= */
+const TAB = '<span style="white-space:pre">\t</span>';
+const SAMPLE = `<h1>Sample dialogue</h1>
+<h2>Scene 1 · 옥상 (Rooftop)</h2>
+<p>도윤${TAB}민지야, 오늘 밤에 꼭 와야 해. 알았지?</p>
+<p>Min-ji, you have to come tonight.</p>
+<p>민지${TAB}글쎄... 생각해 볼게.</p>
+<p>Well... I'll think about it.</p>
+<p>도윤${TAB}너 지난번에도 그렇게 말하고 안 왔잖아. 이번엔 진짜 기다린다?</p>
+<p>You said that last time and never showed up. I'm really waiting this time.</p>
+<p>민지${TAB}알았어, 알았어. 서준이도 데려갈게.</p>
+<p>Okay, okay.<br>I'll bring Seojun too.</p>`;
+const SAMPLE_GLOSS = [
+  { id: uid(), ko:'민지', en:'Min-ji', notes:'Kim Min-ji. Lead. Given name only in dialogue.', avoid:'Minji, Minjee, Min Ji' },
+  { id: uid(), ko:'도윤', en:'Do-yoon', notes:'Min-ji\'s childhood friend.', avoid:'Doyoon, Doyun, Do-yun' },
+  { id: uid(), ko:'서준', en:'Seo-jun', notes:'Min-ji\'s younger brother.', avoid:'Seojun, Seo Jun' }
+];
+
+let currentId = null;
+let gloss = [];
+function createDoc(title, html, glossary, wantId){
+  const id = wantId && !store.docs[wantId] ? wantId : uid();
+  store.docs[id] = { title: title || 'Untitled document', html: html || '<p><br></p>', updated: Date.now(), glossary: glossary || [] };
+  openDoc(id);
+  persist();
+}
+function openDoc(id){
+  if (currentId && store.docs[currentId]) saveCurrent(true);
+  const d = store.docs[id]; if (!d) return;
+  currentId = id; store.current = id;
+  gloss = Array.isArray(d.glossary) ? d.glossary.map(g => Object.assign({ id: uid() }, g)) : [];
+  $('#docTitle').value = d.title;
+  document.title = d.title + ' – Dialogue Docs';
+  editor.innerHTML = d.html || '<p><br></p>';
+  fixTabs();
+  let ellChanged = store.settings.ellipsis ? convertEllipses() : 0;
+  if (store.settings.trimEnds) for (const b of getBlocks()) ellChanged += trimBlockEnds(b);
+  lastCaretBlock = null;
+  normalizeRoot();
+  clearFind();
+  analyze();
+  renderGloss();
+  if (view === 'cols') renderColumns();
+  setStatus();
+  $('#canvas').scrollTop = 0;
+  if (ellChanged) scheduleSave();
+}
+function saveCurrent(quiet){
+  if (!currentId) return;
+  store.docs[currentId] = { title: $('#docTitle').value.trim() || 'Untitled document', html: cleanHTML(), updated: Date.now(), glossary: gloss };
+  store.current = currentId;
+  persist();
+  if (!quiet) setStatus();
+  scheduleFolderSave();
+}
+function setStatus(saving){
+  const s = $('#saveStatus');
+  if (!storageOK){ s.textContent = 'Not saved in this browser. Use Download › Backup copy.'; s.classList.add('warn'); return; }
+  s.classList.remove('warn');
+  s.textContent = saving ? 'Saving…' : 'All changes saved in this browser';
+}
+let saveTimer;
+function scheduleSave(){ setStatus(true); clearTimeout(saveTimer); saveTimer = setTimeout(() => saveCurrent(), 700); }
+
+function renderDocsMenu(){
+  const m = $('#docsMenu');
+  const list = Object.entries(store.docs).sort((a, b) => b[1].updated - a[1].updated);
+  m.innerHTML = list.length ? '' : '<div class="docitem" style="cursor:default;color:var(--muted)">No documents yet</div>';
+  for (const [id, d] of list){
+    const row = document.createElement('div');
+    row.className = 'docitem' + (id === currentId ? ' current' : '');
+    const dt = new Date(d.updated);
+    row.innerHTML = `<span class="nm">${esc(d.title)}</span><span class="dt">${dt.toLocaleDateString()} ${dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span><button class="del" title="Delete">✕</button>`;
+    row.addEventListener('click', e => {
+      if (e.target.classList.contains('del')){
+        e.stopPropagation();
+        if (!confirmTwice('del:' + id, 'Click ✕ again to delete “' + d.title + '”')) return;
+        removeDocFiles(id);
+        delete store.docs[id];
+        if (id === currentId){ currentId = null; const rest = Object.keys(store.docs); rest.length ? openDoc(rest[0]) : createDoc(); }
+        persist(); renderDocsMenu(); return;
+      }
+      closeMenus(); openDoc(id);
+    });
+    m.appendChild(row);
+  }
+}
+// Inline "click again to confirm" (avoids browser dialogs)
+function confirmTwice(key, msg){
+  if (confirmTwice.pending === key){ confirmTwice.pending = null; return true; }
+  confirmTwice.pending = key; toast(msg);
+  setTimeout(() => { if (confirmTwice.pending === key) confirmTwice.pending = null; }, 3000);
+  return false;
+}
+
+/* ================= editor structure ================= */
+function normalizeRoot(){
+  const sel = window.getSelection();
+  let saved = null;
+  if (sel.rangeCount && editor.contains(sel.anchorNode) && sel.anchorNode !== editor) saved = [sel.anchorNode, sel.anchorOffset, sel.focusNode, sel.focusOffset];
+  let changed = false;
+  for (const ch of Array.from(editor.childNodes)){
+    if (ch.nodeType === 1 && !ch.matches(STRUCT_SEL) && ch.querySelector(BLOCK_SEL)){
+      while (ch.firstChild) editor.insertBefore(ch.firstChild, ch);
+      ch.remove(); changed = true;
+    }
+  }
+  let run = null;
+  for (const ch of Array.from(editor.childNodes)){
+    if (ch.nodeType === 8) continue;
+    const isStruct = ch.nodeType === 1 && ch.matches(STRUCT_SEL);
+    if (isStruct){ run = null; continue; }
+    if (ch.nodeType === 3 && !ch.data.trim() && !run) continue;
+    if (!run){ run = document.createElement('p'); editor.insertBefore(run, ch); changed = true; }
+    run.appendChild(ch);
+  }
+  if (!editor.querySelector(STRUCT_SEL)){
+    editor.innerHTML = '<p><br></p>';
+    if (document.activeElement === editor){ const r = document.createRange(); r.setStart(editor.firstChild, 0); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); }
+    return;
+  }
+  if (changed && saved && document.activeElement === editor){
+    try { sel.setBaseAndExtent(saved[0], saved[1], saved[2], saved[3]); } catch(e){}
+  }
+}
+function getBlocks(){ return Array.from(editor.querySelectorAll(BLOCK_SEL)).filter(el => !el.querySelector(BLOCK_SEL)); }
+
+/* ================= analysis ================= */
+const hasHL = typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight === 'function';
+let issues = [], issueIdx = -1, glossCounts = {}, avoidList = [];
+function buildAvoid(){
+  avoidList = [];
+  for (const e of gloss){
+    for (const w of splitList(e.avoid)){
+      const sameAsApproved = e.en && e.en.toLowerCase() === w.toLowerCase();
+      avoidList.push({ e, w, re: wordRe(w, !sameAsApproved) });
+    }
+  }
+}
+function analyze(){
+  const S = store.settings;
+  gatherSpeakers();
+  buildAvoid();
+  const spRanges = [];
+  const enRes = gloss.filter(e => e.en).map(e => ({ e, re: wordRe(e.en, false) }));
+  glossCounts = {}; gloss.forEach(e => glossCounts[e.id] = { ko:0, en:0, bad:0 });
+  const t = { koNo:0, koWith:0, hangul:0, koLines:0, enWords:0, enChars:0, enNo:0, enLines:0, spk:0 };
+  const over = [], tall = [], spell = [];
+  let group = [], groupLines = 0;
+  const flush = () => {
+    if (groupLines > S.maxLines){ group.forEach(b => b.classList.add('dd-tall')); tall.push({ el: group[0], n: groupLines, text: group.map(b => elText(b).replace(/\s+/g, ' ').trim()).join(' / '), type: 'tall' }); }
+    group = []; groupLines = 0;
+  };
+  for (const b of getBlocks()){
+    b.classList.remove('dd-ko', 'dd-en', 'dd-over', 'dd-tall', 'dd-spell');
+    b.removeAttribute('data-cc');
+    if (b.closest(HEADING_SEL)){ flush(); continue; }
+    const lines = blockLines(b);
+    if (!lines.length){ flush(); continue; }
+    const badge = []; let isOver = false;
+    if (hasHL && lines.some(l => l.speaker)){
+      const map = []; elText(b, map);
+      for (const l of lines){
+        if (!l.speaker) continue;
+        const a = map[l.pos + l.spStart], z = map[l.pos + l.spEnd - 1];
+        if (a && z){ try { const r = document.createRange(); r.setStart(a[0], a[1]); r.setEnd(z[0], z[1] + 1); spRanges.push(r); } catch(e){} }
+      }
+    }
+    for (const l of lines){
+      if (l.speaker) t.spk++;
+      if (l.kind === 'speaker'){ flush(); continue; }
+      if (l.kind === 'ko'){
+        flush();
+        t.koNo += l.noSpace; t.koWith += l.chars; t.hangul += l.hangul; t.koLines++;
+        b.classList.add('dd-ko'); badge.push(l.noSpace + '자');
+        for (const e of gloss) if (e.ko) glossCounts[e.id].ko += countSub(l.text, e.ko);
+      } else if (l.kind === 'en'){
+        t.enWords += l.words; t.enChars += l.chars; t.enNo += l.noSpace; t.enLines++;
+        b.classList.add('dd-en');
+        if (!group.includes(b)) group.push(b);
+        groupLines++;
+        badge.push(String(l.chars));
+        if (l.chars > S.maxChars){ isOver = true; over.push({ el: b, n: l.chars, text: l.shown, type: 'over' }); }
+        for (const { e, re } of enRes) glossCounts[e.id].en += (l.text.match(re) || []).length;
+        for (const a of avoidList){
+          const n = (l.text.match(a.re) || []).length;
+          if (n){ glossCounts[a.e.id].bad += n; b.classList.add('dd-spell'); spell.push({ el: b, type: 'spell', text: `“${a.w}” should be ${a.e.en || a.e.ko}` }); }
+        }
+      } else { flush(); }
+    }
+    if (isOver) b.classList.add('dd-over');
+    if (badge.length) b.setAttribute('data-cc', badge.join(' · '));
+  }
+  flush();
+
+  $('#sKoNo').textContent = fmt(t.koNo); $('#sKoWith').textContent = fmt(t.koWith);
+  $('#sHangul').textContent = fmt(t.hangul); $('#sKoLines').textContent = fmt(t.koLines);
+  $('#sEnWords').textContent = fmt(t.enWords); $('#sEnChars').textContent = fmt(t.enChars); $('#sEnNo').textContent = fmt(t.enNo); $('#sEnLines').textContent = fmt(t.enLines);
+  $('#nOver').textContent = over.length; $('#nTall').textContent = tall.length; $('#nSpell').textContent = spell.length;
+  $('#cOver').classList.toggle('bad', over.length > 0);
+  $('#cTall').classList.toggle('warn', tall.length > 0);
+  $('#cSpell').classList.toggle('pur', spell.length > 0);
+  analyze.totals = t;
+
+  issues = over.concat(tall, spell).sort((a, b) => a.el === b.el ? 0 : (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  if (issueIdx >= issues.length) issueIdx = -1;
+  const ul = $('#issueList'); ul.innerHTML = '';
+  issues.slice(0, 300).forEach((it, i) => {
+    const li = document.createElement('li');
+    if (it.type === 'over'){ li.innerHTML = `<span class="n">${it.n}</span><span class="tx">${esc(it.text)}</span>`; li.title = `${it.n} characters (limit ${S.maxChars})`; }
+    else if (it.type === 'tall'){ li.innerHTML = `<span class="n t">${it.n} lines</span><span class="tx">${esc(it.text)}</span>`; li.title = `${it.n} lines (limit ${S.maxLines})`; }
+    else { li.innerHTML = `<span class="n p">Aa</span><span class="tx">${esc(it.text)}</span>`; li.title = it.text; }
+    li.addEventListener('click', () => { issueIdx = i; jumpTo(it.el); });
+    ul.appendChild(li);
+  });
+  paintAvoid();
+  if (hasHL){ if (spRanges.length) CSS.highlights.set('dd-speaker', new Highlight(...spRanges)); else CSS.highlights.delete('dd-speaker'); }
+  $('#sSpk').textContent = fmt(t.spk);
+  updateGlossCounts();
+  renderOutline();
+}
+function paintAvoid(){
+  if (!hasHL) return;
+  if (!avoidList.length){ CSS.highlights.delete('dd-avoid'); return; }
+  const ranges = [];
+  const w = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())){
+    if (!n.data.trim() || (n.parentElement && n.parentElement.closest(HEADING_SEL))) continue;
+    for (const a of avoidList){
+      a.re.lastIndex = 0;
+      for (const m of n.data.matchAll(a.re)){ const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); ranges.push(r); }
+    }
+  }
+  CSS.highlights.set('dd-avoid', new Highlight(...ranges));
+}
+let anaTimer;
+function scheduleAnalyze(){ clearTimeout(anaTimer); anaTimer = setTimeout(analyze, 180); }
+function afterChange(){ scheduleAnalyze(); scheduleSave(); }
+
+function jumpTo(el){
+  if (!el || !el.isConnected) return;
+  if (view !== 'doc') setView('doc');
+  el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  editor.focus({ preventScroll: true });
+  const r = document.createRange(); r.selectNodeContents(el); r.collapse(false);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  el.classList.remove('dd-flash'); void el.offsetWidth; el.classList.add('dd-flash');
+  setTimeout(() => el.classList.remove('dd-flash'), 1500);
+}
+
+/* ================= selection counts & toolbar state ================= */
+let savedRange = null;
+document.addEventListener('selectionchange', () => {
+  const s = getSelection();
+  if (!s.rangeCount) return;
+  const r = s.getRangeAt(0);
+  if (!editor.contains(r.commonAncestorContainer)) return;
+  savedRange = r.cloneRange();
+  const show = !r.collapsed;
+  $('#selBox').classList.toggle('show', show);
+  $('#selHint').style.display = show ? 'none' : '';
+  if (show){
+    const c = countText(s.toString());
+    $('#xKoNo').textContent = fmt(c.koNo); $('#xKoWith').textContent = fmt(c.koWith);
+    $('#xEnWords').textContent = fmt(c.enWords); $('#xEnChars').textContent = fmt(c.enChars); $('#xEnNo').textContent = fmt(c.enNo);
+  }
+  updateToolbarState();
+});
+function updateToolbarState(){
+  $$('.toolbar [data-cmd]').forEach(b => {
+    const c = b.dataset.cmd; if (['undo','redo','indent','outdent','removeFormat'].includes(c)) return;
+    let on = false; try { on = document.queryCommandState(c); } catch(e){}
+    b.classList.toggle('on', on);
+  });
+  try {
+    const v = (document.queryCommandValue('formatBlock') || '').toLowerCase().replace(/[<>]/g, '');
+    $('#blockStyle').value = ['h1','h2','h3'].includes(v) ? v : 'p';
+  } catch(e){}
+}
+function restoreSel(){
+  editor.focus({ preventScroll: true });
+  if (savedRange && savedRange.startContainer.isConnected){ const s = getSelection(); s.removeAllRanges(); s.addRange(savedRange); }
+}
+function cmd(name, val){
+  restoreSel();
+  document.execCommand(name, false, val === undefined ? null : val);
+  normalizeRoot(); afterChange(); updateToolbarState();
+}
+
+/* ================= toolbar wiring ================= */
+$$('.toolbar button').forEach(b => b.addEventListener('mousedown', e => { if (!b.classList.contains('colorbtn')) e.preventDefault(); }));
+$$('.toolbar [data-cmd]').forEach(b => b.addEventListener('click', () => cmd(b.dataset.cmd)));
+$('#blockStyle').addEventListener('change', e => cmd('formatBlock', e.target.value));
+$('#fontName').addEventListener('change', e => cmd('fontName', e.target.value));
+$('#fontSize').addEventListener('change', e => setFontSize(e.target.value));
+$('#foreColor').addEventListener('input', e => { $('#fcBar').style.background = e.target.value; cmd('foreColor', e.target.value); });
+$('#hiliteColor').addEventListener('input', e => { $('#hlBar').style.background = e.target.value; cmd('hiliteColor', e.target.value); });
+$('#zoom').addEventListener('change', e => { page.style.zoom = e.target.value; });
+$('#tPrint').addEventListener('click', () => window.print());
+$('#tFind').addEventListener('click', () => openFind());
+
+function setFontSize(pt){
+  restoreSel();
+  document.execCommand('styleWithCSS', false, false);
+  document.execCommand('fontSize', false, '7');
+  const spans = [];
+  editor.querySelectorAll('font[size="7"]').forEach(f => {
+    const s = document.createElement('span'); s.style.fontSize = pt + 'pt';
+    while (f.firstChild) s.appendChild(f.firstChild);
+    f.replaceWith(s); spans.push(s);
+  });
+  document.execCommand('styleWithCSS', false, true);
+  if (spans.length){
+    const r = document.createRange(); r.setStartBefore(spans[0]); r.setEndAfter(spans[spans.length - 1]);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+  afterChange();
+}
+
+/* ================= editor & global keys ================= */
+function fixTabs(){
+  const w = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT); const nodes = []; let n;
+  while ((n = w.nextNode())) if (n.data.includes('\t')) nodes.push(n);
+  for (let node of nodes){
+    const pe = node.parentElement;
+    if (!pe || /^pre/.test(getComputedStyle(pe).whiteSpace)) continue;
+    let idx;
+    while (node && (idx = node.data.indexOf('\t')) !== -1){
+      const tab = idx > 0 ? node.splitText(idx) : node;
+      const rest = tab.length > 1 ? tab.splitText(1) : null;
+      const span = document.createElement('span'); span.style.whiteSpace = 'pre';
+      tab.parentNode.insertBefore(span, tab); span.appendChild(tab);
+      node = rest;
+    }
+  }
+}
+/* ---- remove spaces at the end of each line ---- */
+const TRAIL_WS = /[    　\t]+$/;
+function trimBlockEnds(block){
+  // items in order: text nodes and <br>s; a line ends at each <br> and at the end of the block
+  const items = [];
+  const walk = n => { for (const ch of Array.from(n.childNodes)){ if (ch.nodeType === 3) items.push(ch); else if (ch.nodeType === 1){ if (ch.tagName === 'BR') items.push(ch); else walk(ch); } } };
+  walk(block);
+  const ends = []; items.forEach((it, i) => { if (it.nodeType === 1) ends.push(i); }); ends.push(items.length);
+  let removed = 0;
+  for (const end of ends){
+    for (let j = end - 1; j >= 0; j--){
+      const t = items[j]; if (t.nodeType !== 3) break;
+      const m = TRAIL_WS.exec(t.data);
+      if (!m){ if (t.data.length) break; else continue; }
+      t.deleteData(m.index, m[0].length); removed += m[0].length;
+      if (t.data.length) break;
+      // node is now empty: drop it (and an emptied wrapper like a tab span), then keep looking left
+      let parent = t.parentNode; t.remove();
+      while (parent && parent !== block && !parent.childNodes.length){ const up = parent.parentNode; parent.remove(); parent = up; }
+    }
+  }
+  if (removed && !block.textContent.length && !block.querySelector('br')) block.appendChild(document.createElement('br'));
+  return removed;
+}
+function caretBlock(){
+  const s = getSelection(); if (!s.rangeCount) return null;
+  let n = s.anchorNode; if (!n || !editor.contains(n)) return null;
+  if (n.nodeType === 3) n = n.parentElement;
+  const b = n.closest(BLOCK_SEL); return b && editor.contains(b) ? b : null;
+}
+function trimAllEnds(skipCaretBlock){
+  if (!store.settings.trimEnds) return 0;
+  const skip = skipCaretBlock ? caretBlock() : null;
+  let n = 0; for (const b of getBlocks()) if (b !== skip) n += trimBlockEnds(b);
+  if (n){ normalizeRoot(); afterChange(); }
+  return n;
+}
+let lastCaretBlock = null;
+document.addEventListener('selectionchange', () => {
+  const b = caretBlock();
+  if (!b) return;
+  if (lastCaretBlock && lastCaretBlock !== b && lastCaretBlock.isConnected && store.settings.trimEnds){
+    if (trimBlockEnds(lastCaretBlock)) afterChange();
+  }
+  lastCaretBlock = b;
+});
+
+/* "..." -> "…" (U+2026), like Google Docs */
+function convertEllipses(){
+  let n = 0;
+  const w = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT); const nodes = []; let t;
+  while ((t = w.nextNode())) if (t.data.includes('...')) nodes.push(t);
+  for (const node of nodes){
+    const idx = []; const re = /\.\.\./g; let m;
+    while ((m = re.exec(node.data))) idx.push(m.index);
+    const sel = getSelection();
+    const caretHere = sel.rangeCount && sel.isCollapsed && sel.anchorNode === node ? sel.anchorOffset : -1;
+    for (let i = idx.length - 1; i >= 0; i--){ node.replaceData(idx[i], 3, '\u2026'); n++; }
+    if (caretHere >= 0){   // keep the cursor where it was
+      const shift = idx.filter(i => i + 3 <= caretHere).length * 2;
+      try { sel.collapse(node, Math.min(node.length, caretHere - shift)); } catch(e){}
+    }
+  }
+  return n;
+}
+function autoEllipsis(e){
+  if (!store.settings.ellipsis) return;
+  if (e.inputType === 'insertText' && e.data === '.'){
+    const s = getSelection(); if (!s.rangeCount || !s.isCollapsed) return;
+    const node = s.anchorNode, o = s.anchorOffset;
+    if (node && node.nodeType === 3 && o >= 3 && node.data.slice(o - 3, o) === '...'){
+      const r = document.createRange(); r.setStart(node, o - 3); r.setEnd(node, o);
+      s.removeAllRanges(); s.addRange(r);
+      document.execCommand('insertText', false, '\u2026');   // undoable with Ctrl+Z, like Google Docs
+    }
+  } else if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop' || e.inputType === 'insertReplacementText'){
+    convertEllipses();
+  }
+}
+function afterPasteTrim(e){ if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop') trimAllEnds(true); }
+editor.addEventListener('input', e => { autoEllipsis(e); afterPasteTrim(e); if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop' || e.inputType === 'insertText') fixTabs(); normalizeRoot(); afterChange(); });
+editor.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.altKey && /^Digit[0-3]$/.test(e.code)){
+    e.preventDefault();
+    cmd('formatBlock', { Digit0:'p', Digit1:'h2', Digit2:'h3', Digit3:'h3' }[e.code]);
+    return;
+  }
+  if (e.key === 'Tab'){
+    e.preventDefault();
+    const s = getSelection();
+    const inList = s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement).closest('li');
+    if (inList) cmd(e.shiftKey ? 'outdent' : 'indent');
+    else if (!e.shiftKey){ document.execCommand('insertText', false, '\t'); fixTabs(); afterChange(); }
+  }
+});
+document.addEventListener('keydown', e => {
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 's'){ e.preventDefault(); saveCurrent(); toast('Saved in this browser'); }
+  else if (mod && (e.key.toLowerCase() === 'f' || e.key.toLowerCase() === 'h')){ e.preventDefault(); openFind(); }
+  else if (e.key === 'Escape'){ closeMenus(); if ($('#findBar').classList.contains('open')) closeFind(); }
+});
+$('#docTitle').addEventListener('input', () => { document.title = ($('#docTitle').value || 'Untitled document') + ' – Dialogue Docs'; scheduleSave(); });
+$('#docTitle').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); editor.focus(); } });
+window.addEventListener('beforeunload', () => saveCurrent(true));
+
+/* ================= menus ================= */
+function closeMenus(){ $$('.dropdown').forEach(d => d.classList.remove('open')); }
+function toggleMenu(id){ const m = $(id); const was = m.classList.contains('open'); closeMenus(); if (!was) m.classList.add('open'); }
+document.addEventListener('click', e => { if (!e.target.closest('.menuwrap')) closeMenus(); });
+$('#mNew').addEventListener('click', () => { createDoc(); setView('doc'); editor.focus(); toast('New document'); });
+$('#mOpen').addEventListener('click', () => $('#fileInput').click());
+$('#mDocs').addEventListener('click', () => { saveCurrent(true); renderDocsMenu(); toggleMenu('#docsMenu'); });
+$('#mDownload').addEventListener('click', () => toggleMenu('#dlMenu'));
+$('#mFind').addEventListener('click', () => openFind());
+$('#dDocx').addEventListener('click', () => { closeMenus(); safely(() => download(buildDocx(), docName() + '.docx')); });
+$('#dPdf').addEventListener('click', () => { closeMenus(); setView('doc'); setTimeout(() => window.print(), 50); });
+$('#dHtml').addEventListener('click', () => { closeMenus(); downloadBackup(); });
+$('#dTable').addEventListener('click', () => { closeMenus(); safely(() => download(buildDocxTable(), docName() + ' (side by side).docx')); });
+$('#dXlsx').addEventListener('click', () => { closeMenus(); safely(() => download(buildXlsx(), docName() + '.xlsx')); });
+$('#cDocx').addEventListener('click', () => safely(() => download(buildDocxTable(), docName() + ' (side by side).docx')));
+$('#cXlsx').addEventListener('click', () => safely(() => download(buildXlsx(), docName() + '.xlsx')));
+$('#cCopy').addEventListener('click', copyForSheets);
+function safely(fn){ try { trimAllEnds(false); analyze(); fn(); } catch(err){ console.error(err); toast('Something went wrong building that file. Please tell Claude what happened.'); } }
+
+function backupHtml(id, title, html, glossary){
+  return `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title>
+<meta name="dd-id" content="${esc(id)}">
+<style>body{font-family:Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:11pt;line-height:1.15;max-width:624px;margin:48px auto;padding:0 24px}p{margin:0}h1{font-size:26pt;font-weight:400}h2{font-size:18pt;font-weight:400}h3{font-size:14pt;font-weight:400}</style>
+<script type="application/json" id="dd-glossary">${JSON.stringify(glossary || []).replace(/</g, '\\u003c')}<\/script>
+</head><body><article id="dd-content">${html}</article></body></html>`;
+}
+/* ---- clean copy for Google Docs: no extra space between lines ---- */
+function docsHTML(container){
+  container.querySelectorAll('[data-cc]').forEach(el => el.removeAttribute('data-cc'));
+  container.querySelectorAll('[class]').forEach(el => { el.classList.remove('dd-ko','dd-en','dd-over','dd-tall','dd-flash','dd-spell'); if (!el.classList.length) el.removeAttribute('class'); });
+  container.querySelectorAll('p,div,li,blockquote,pre').forEach(el => { el.style.marginTop = '0pt'; el.style.marginBottom = '0pt'; el.style.lineHeight = '1.15'; });
+  container.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(el => { el.style.marginTop = '12pt'; el.style.marginBottom = '4pt'; el.style.lineHeight = '1.15'; });
+  container.querySelectorAll('ul,ol').forEach(el => { el.style.marginTop = '0pt'; el.style.marginBottom = '0pt'; });
+  return '<meta charset="utf-8"><div style="font-family:Arial,sans-serif;font-size:11pt;line-height:1.15;">' + container.innerHTML + '</div>';
+}
+async function copyRich(html, text, msg){
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type:'text/html' }), 'text/plain': new Blob([text], { type:'text/plain' }) })]);
+    toast(msg);
+  } catch(e){
+    const onCopy = ev => { ev.clipboardData.setData('text/html', html); ev.clipboardData.setData('text/plain', text); ev.preventDefault(); };
+    document.addEventListener('copy', onCopy, true);
+    try { document.execCommand('copy') ? toast(msg) : toast('Couldn’t copy. Select all (Ctrl+A) and copy instead.'); } catch(_) { toast('Couldn’t copy'); }
+    document.removeEventListener('copy', onCopy, true);
+  }
+}
+function copyForDocs(){
+  trimAllEnds(false);
+  const div = document.createElement('div'); div.innerHTML = cleanHTML();
+  const text = getBlocks().map(b => elText(b).replace(/^\n+|\n+$/g, '')).join('\n');
+  copyRich(docsHTML(div), text, 'Copied. Paste into Google Docs with Ctrl+V (⌘V on Mac).');
+}
+$('#mCopyDocs').addEventListener('click', copyForDocs);
+// Normal Ctrl+C / Ctrl+X from the editor also pastes cleanly
+function onEditorCopy(e, cut){
+  const sel = getSelection(); if (!sel.rangeCount || sel.isCollapsed) return;
+  const div = document.createElement('div'); div.appendChild(sel.getRangeAt(0).cloneContents());
+  e.clipboardData.setData('text/html', docsHTML(div));
+  e.clipboardData.setData('text/plain', sel.toString());
+  e.preventDefault();
+  if (cut){ document.execCommand('delete'); normalizeRoot(); afterChange(); }
+}
+editor.addEventListener('copy', e => onEditorCopy(e, false));
+editor.addEventListener('cut', e => onEditorCopy(e, true));
+
+function downloadBackup(){
+  trimAllEnds(false);
+  saveCurrent(true);
+  const title = $('#docTitle').value || 'Untitled document';
+  download(new Blob([backupHtml(currentId, title, cleanHTML(), gloss)], { type: 'text/html' }), docName() + '.html');
+}
+
+$('#fileInput').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (f) importFile(f);
+});
+async function importFile(f){
+  const name = f.name.replace(/\.[^.]+$/, '');
+  try {
+    let html, g = [], wantId = null, fTitle = null;
+    if (/\.docx$/i.test(f.name)){
+      if (!window.mammoth) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
+      html = (await window.mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() })).value;
+    } else if (/\.html?$/i.test(f.name)){
+      const doc = new DOMParser().parseFromString(await f.text(), 'text/html');
+      html = (doc.querySelector('#dd-content') || doc.body).innerHTML;
+      const gj = doc.querySelector('#dd-glossary'); if (gj){ try { g = JSON.parse(gj.textContent) || []; } catch(_){} }
+      const mid = doc.querySelector('meta[name="dd-id"]'); if (mid) wantId = mid.getAttribute('content');
+      const t = doc.querySelector('title'); if (t && t.textContent.trim() && doc.querySelector('#dd-content')) fTitle = t.textContent.trim();
+    } else {
+      html = textToHtml(await f.text());
+    }
+    if (wantId && store.docs[wantId]){ openDoc(wantId); toast('That document is already here, so I opened it.'); return; }
+    createDoc(fTitle || name, sanitize(html), g, wantId);
+    toast('Opened “' + f.name + '”');
+  } catch(err){ toast('Couldn’t open that file. Try copying and pasting the text instead.'); }
+}
+function loadScript(src){
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load failed')); document.head.appendChild(s); });
+}
+
+/* ================= counts copy & issues ================= */
+$('#copyCounts').addEventListener('click', () => {
+  const t = analyze.totals || {};
+  copyText([
+    'Document: ' + ($('#docTitle').value || 'Untitled document'),
+    'Korean source: characters (no spaces): ' + fmt(t.koNo),
+    'Korean source: characters (with spaces): ' + fmt(t.koWith),
+    'Korean source: Hangul only: ' + fmt(t.hangul),
+    'English translation: words: ' + fmt(t.enWords),
+    'English translation: characters (with spaces): ' + fmt(t.enChars),
+    'English translation: characters (no spaces): ' + fmt(t.enNo)
+  ].join('\n'), 'Counts copied');
+});
+async function copyText(txt, msg){
+  try { await navigator.clipboard.writeText(txt); toast(msg); }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch(_) { toast('Couldn’t copy'); }
+    ta.remove();
+  }
+}
+$('#nextIssue').addEventListener('click', () => {
+  analyze();
+  if (!issues.length){ toast('No issues. Every line fits.'); return; }
+  issueIdx = (issueIdx + 1) % issues.length;
+  jumpTo(issues[issueIdx].el);
+});
+
+/* ================= settings & theme ================= */
+function applySettings(){
+  const S = store.settings;
+  $('#setSpeakers').checked = S.speakers;
+  $('#setEllipsis').checked = S.ellipsis;
+  $('#setTrim').checked = S.trimEnds;
+  $('#setMax').value = S.maxChars; $('#setLines').value = S.maxLines; $('#setBadges').checked = S.badges; $('#setPaper').value = S.paper;
+  $$('.maxC').forEach(e => e.textContent = S.maxChars);
+  $$('.maxL').forEach(e => e.textContent = S.maxLines);
+  editor.classList.toggle('no-badges', !S.badges);
+  const A4 = S.paper !== 'Letter';
+  document.documentElement.style.setProperty('--page-w', A4 ? '794px' : '816px');
+  document.documentElement.style.setProperty('--page-h', A4 ? '1123px' : '1056px');
+}
+$('#setMax').addEventListener('change', e => { store.settings.maxChars = Math.max(1, parseInt(e.target.value, 10) || 37); applySettings(); analyze(); if (view === 'cols') renderColumns(); persist(); });
+$('#setLines').addEventListener('change', e => { store.settings.maxLines = Math.max(1, parseInt(e.target.value, 10) || 2); applySettings(); analyze(); if (view === 'cols') renderColumns(); persist(); });
+$('#setTrim').addEventListener('change', e => {
+  store.settings.trimEnds = e.target.checked; persist();
+  if (e.target.checked){ const n = trimAllEnds(false); toast(n ? `Removed ${n} space${n === 1 ? '' : 's'} at the end of lines` : 'No spaces at the end of lines'); }
+});
+$('#setEllipsis').addEventListener('change', e => {
+  store.settings.ellipsis = e.target.checked; persist();
+  if (e.target.checked){ const n = convertEllipses(); if (n){ afterChange(); toast(`Changed ${n} “...” to “…”`); } }
+});
+$('#setSpeakers').addEventListener('change', e => { store.settings.speakers = e.target.checked; analyze(); if (view === 'cols') renderColumns(); persist(); });
+$('#setBadges').addEventListener('change', e => { store.settings.badges = e.target.checked; applySettings(); persist(); });
+$('#setPaper').addEventListener('change', e => { store.settings.paper = e.target.value; applySettings(); persist(); });
+
+const SUN = '<svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>';
+function currentTheme(){ return store.settings.theme || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
+function applyTheme(){
+  const t = currentTheme();
+  document.documentElement.setAttribute('data-theme', t);
+  $('#themeBtn').innerHTML = t === 'dark' ? SUN : MOON;
+  $('#themeBtn').title = t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+}
+$('#themeBtn').addEventListener('click', () => { store.settings.theme = currentTheme() === 'dark' ? 'light' : 'dark'; applyTheme(); persist(); });
+
+/* ================= auto-save to a folder (computer or Google Drive) ================= */
+const fsSupported = typeof window.showDirectoryPicker === 'function';
+let dirHandle = null, fsState = fsSupported ? 'off' : 'unsupported', fsLast = null, fsTimer = null, fsBusy = false, fsAgain = false, fsErrShown = false;
+function idb(){ return new Promise((res, rej) => { const r = indexedDB.open('dialogueDocs', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbGet(k){ const db = await idb(); return new Promise(res => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }); }
+async function idbSet(k, v){ const db = await idb(); return new Promise(res => { const t = db.transaction('kv', 'readwrite'); v === undefined ? t.objectStore('kv').delete(k) : t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => res(); }); }
+function hhmm(d){ return d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }); }
+function renderFS(){
+  const b = $('#fsBtn'); b.className = fsState;
+  if (fsState === 'unsupported'){ b.textContent = 'Auto-save: needs Chrome or Edge'; b.className = 'off'; }
+  else if (fsState === 'off') b.textContent = '☁ Set up auto-save';
+  else if (fsState === 'needs') b.textContent = '⚠ Click to reconnect auto-save';
+  else b.textContent = '✓ Auto-saving to “' + dirHandle.name + '”' + (fsLast ? ' · ' + hhmm(fsLast) : '');
+  const m = $('#fsMenu');
+  if (fsState === 'unsupported'){
+    m.innerHTML = `<div class="dnote" style="padding-bottom:10px"><b>This browser can't save to a folder.</b> Open this file in <b>Google Chrome</b> or <b>Microsoft Edge</b> to turn on auto-save. Until then, use Download › Backup copy (.html) to keep a copy.</div>`;
+  } else if (fsState === 'off'){
+    m.innerHTML = `<div class="dnote" style="padding-bottom:4px"><b>Save every document to a folder automatically.</b> Each document is saved as a backup file (.html) you can reopen here, plus a Word copy (.docx).</div>
+      <div class="dnote"><b>For Google Drive:</b> install <b>Google Drive for desktop</b>, then pick a folder inside it, e.g. <b>Google Drive › My Drive › Dialogue Docs</b>. Drive will back it up and sync it to your other computers.</div>
+      <button class="ditem" id="fsChoose"><b>Choose a folder…</b><small>Make a new folder like “Dialogue Docs”. Your main Documents or Desktop folder may not be allowed.</small></button>`;
+  } else {
+    m.innerHTML = `${fsState === 'needs' ? `<button class="ditem" id="fsReconnect"><b>Reconnect “${esc(dirHandle.name)}”</b><small>Your browser asks again each time you open the editor. Choose “Allow on every visit” if it's offered.</small></button><div class="dsep"></div>` : ''}
+      <div class="dnote" style="padding-top:6px">Saving to <b>${esc(dirHandle.name)}</b>${fsLast ? ' · last saved ' + hhmm(fsLast) : ''}</div>
+      <label class="dcheck"><input type="checkbox" id="fsDocx" ${store.settings.fsDocx ? 'checked' : ''}> Also save a Word copy (.docx)</label>
+      <button class="ditem" id="fsAll"><b>Save all documents now</b><small>Writes a backup of every document in My documents</small></button>
+      <button class="ditem" id="fsOpen"><b>Open a document from this folder…</b><small>e.g. on another computer, after Google Drive syncs</small></button>
+      <div class="dsep"></div>
+      <button class="ditem" id="fsChoose"><b>Change folder…</b></button>
+      <button class="ditem" id="fsStop"><b>Stop auto-saving</b><small>Files already in the folder are kept</small></button>`;
+  }
+  const on = (id, fn) => { const el = m.querySelector(id); if (el) el.addEventListener('click', fn); };
+  on('#fsChoose', () => { closeMenus(); chooseFolder(); });
+  on('#fsReconnect', () => { closeMenus(); reconnectFolder(); });
+  on('#fsAll', () => { closeMenus(); saveAllToFolder(true); });
+  on('#fsOpen', () => { closeMenus(); openFromFolder(); });
+  on('#fsStop', async () => { closeMenus(); dirHandle = null; fsState = 'off'; fsLast = null; await idbSet('dir', undefined); renderFS(); toast('Auto-save to folder is off'); });
+  const cb = m.querySelector('#fsDocx'); if (cb) cb.addEventListener('change', e => { store.settings.fsDocx = e.target.checked; persist(); if (e.target.checked) scheduleFolderSave(10); });
+}
+$('#fsBtn').addEventListener('click', () => {
+  if (fsState === 'needs') { reconnectFolder(); return; }
+  renderFS(); toggleMenu('#fsMenu');
+});
+async function initFS(){
+  if (!fsSupported){ renderFS(); return; }
+  try { dirHandle = await idbGet('dir'); } catch(e){ dirHandle = null; }
+  if (!dirHandle){ fsState = 'off'; renderFS(); return; }
+  let p = 'prompt'; try { p = await dirHandle.queryPermission({ mode:'readwrite' }); } catch(e){}
+  fsState = p === 'granted' ? 'on' : 'needs';
+  renderFS();
+  if (fsState === 'on') saveAllToFolder(false);
+}
+async function useFolder(h){
+  dirHandle = h; await idbSet('dir', h); fsState = 'on'; fsErrShown = false;
+  store.files = {}; persist();
+  renderFS();
+  await saveAllToFolder(false);
+  toast('Auto-saving to “' + h.name + '”');
+}
+async function chooseFolder(){
+  try { const h = await window.showDirectoryPicker({ id:'dialogue-docs', mode:'readwrite', startIn:'documents' }); await useFolder(h); }
+  catch(e){ if (e && e.name !== 'AbortError') toast('Couldn’t use that folder. Try making a new folder inside it and picking that.'); }
+}
+async function reconnectFolder(){
+  try { const p = await dirHandle.requestPermission({ mode:'readwrite' }); fsState = p === 'granted' ? 'on' : 'needs'; }
+  catch(e){ fsState = 'needs'; }
+  renderFS();
+  if (fsState === 'on'){ fsErrShown = false; await saveAllToFolder(false); toast('Reconnected. Auto-save is on.'); }
+}
+async function openFromFolder(){
+  try {
+    const [fh] = await window.showOpenFilePicker({ startIn: dirHandle || 'documents', types:[{ description:'Dialogue Docs backup', accept:{ 'text/html':['.html','.htm'], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':['.docx'] } }] });
+    importFile(await fh.getFile());
+  } catch(e){ if (e && e.name !== 'AbortError') toast('Couldn’t open that file.'); }
+}
+function fileBase(id, title){
+  let base = safeName(title || 'Untitled document');
+  const taken = Object.entries(store.files || {}).some(([oid, b]) => oid !== id && store.docs[oid] && b.toLowerCase() === base.toLowerCase());
+  if (taken) base += ' ' + id.slice(-4);
+  return base;
+}
+async function writeFile(name, data){
+  const fh = await dirHandle.getFileHandle(name, { create:true });
+  const w = await fh.createWritable(); await w.write(data); await w.close();
+}
+async function writeDoc(id, withDocx){
+  const d = store.docs[id]; if (!d) return;
+  store.files = store.files || {};
+  const base = fileBase(id, d.title), old = store.files[id];
+  await writeFile(base + '.html', new Blob([backupHtml(id, d.title, d.html, d.glossary)], { type:'text/html' }));
+  if (withDocx) await writeFile(base + '.docx', buildDocx());
+  if (old && old !== base){   // title changed: remove the files under the old name
+    for (const ext of ['.html', '.docx']) { try { await dirHandle.removeEntry(old + ext); } catch(e){} }
+  }
+  store.files[id] = base;
+}
+function scheduleFolderSave(ms){ if (fsState !== 'on') return; clearTimeout(fsTimer); fsTimer = setTimeout(() => saveCurrentToFolder(), ms || 1500); }
+async function saveCurrentToFolder(){
+  if (fsState !== 'on' || !currentId) return;
+  if (fsBusy){ fsAgain = true; return; }
+  fsBusy = true;
+  try { await writeDoc(currentId, store.settings.fsDocx); fsLast = new Date(); persist(); renderFS(); }
+  catch(e){ fsFail(e); }
+  fsBusy = false;
+  if (fsAgain){ fsAgain = false; scheduleFolderSave(300); }
+}
+async function saveAllToFolder(announce){
+  if (fsState !== 'on') return;
+  saveCurrent(true);
+  fsBusy = true;
+  try {
+    for (const id of Object.keys(store.docs)) await writeDoc(id, id === currentId && store.settings.fsDocx);
+    fsLast = new Date(); persist(); renderFS();
+    if (announce) toast(`Saved ${Object.keys(store.docs).length} documents to “${dirHandle.name}”`);
+  } catch(e){ fsFail(e); }
+  fsBusy = false;
+}
+function fsFail(e){
+  console.warn(e);
+  if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')){ fsState = 'needs'; renderFS(); }
+  if (!fsErrShown){ fsErrShown = true; toast('Couldn’t save to your folder. Click the auto-save button at the top to fix it.'); }
+}
+async function removeDocFiles(id){
+  const base = store.files && store.files[id]; if (!base || fsState !== 'on') return;
+  for (const ext of ['.html', '.docx']) { try { await dirHandle.removeEntry(base + ext); } catch(e){} }
+  delete store.files[id]; persist();
+}
+
+/* ================= outline ================= */
+const LEVEL = { H1:0, H2:1, H3:2 };
+let olHeads = [];
+function renderOutline(){
+  const list = $('#olList');
+  olHeads = Array.from(editor.querySelectorAll(HEADING_SEL)).filter(h => elText(h).trim());
+  // count issues in each section
+  const issueCount = new Map(); issues.forEach(it => issueCount.set(it.el, (issueCount.get(it.el) || 0) + 1));
+  const perHead = new Array(olHeads.length).fill(0); let hi = -1;
+  for (const el of editor.querySelectorAll(HEADING_SEL + ',' + BLOCK_SEL)){
+    if (el.matches(HEADING_SEL)){ const k = olHeads.indexOf(el); if (k >= 0) hi = k; continue; }
+    if (hi >= 0 && issueCount.has(el)) perHead[hi] += issueCount.get(el);
+  }
+  if (!olHeads.length){
+    list.innerHTML = '<div class="ol-empty">Headings you add show up here.<br><br>Put your cursor on a scene name and pick <b>Heading 1</b> from the Styles menu, or press <b>Ctrl+Alt+1</b> (⌘+Option+1 on Mac). Use Heading 2 (Ctrl+Alt+2) for smaller sections.</div>';
+    return;
+  }
+  list.innerHTML = '';
+  olHeads.forEach((h, i) => {
+    const d = document.createElement('div');
+    d.className = 'ol-item l' + (LEVEL[h.tagName] ?? 3);
+    d.innerHTML = `<span class="t">${esc(elText(h).replace(/\s+/g, ' ').trim())}</span>${perHead[i] ? `<span class="bad" title="${perHead[i]} issue${perHead[i] === 1 ? '' : 's'} in this section">${perHead[i]}</span>` : ''}`;
+    d.title = elText(h).trim();
+    d.addEventListener('click', () => goToHeading(h));
+    list.appendChild(d);
+  });
+  markActiveHeading();
+}
+function goToHeading(h){
+  if (view !== 'doc') setView('doc');
+  const canvas = $('#canvas');
+  const z = parseFloat(page.style.zoom) || 1;
+  const top = (h.getBoundingClientRect().top - canvas.getBoundingClientRect().top) + canvas.scrollTop - 24 * z;
+  canvas.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  const k = olHeads.indexOf(h); $$('#olList .ol-item').forEach((d, i) => d.classList.toggle('on', i === k)); olLock = Date.now() + 900;
+  editor.focus({ preventScroll: true });
+  const r = document.createRange(); r.selectNodeContents(h); r.collapse(false);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  h.classList.remove('dd-flash'); void h.offsetWidth; h.classList.add('dd-flash');
+  setTimeout(() => h.classList.remove('dd-flash'), 1500);
+}
+let olLock = 0;
+function markActiveHeading(){
+  if (!olHeads.length || $('#outline').hidden || Date.now() < olLock) return;
+  const line = $('#canvas').getBoundingClientRect().top + 56;
+  let active = 0;
+  olHeads.forEach((h, i) => { if (h.getBoundingClientRect().top <= line) active = i; });
+  $$('#olList .ol-item').forEach((d, i) => d.classList.toggle('on', i === active));
+}
+let olRaf = 0;
+$('#canvas').addEventListener('scroll', () => { if (!olRaf) olRaf = requestAnimationFrame(() => { olRaf = 0; markActiveHeading(); }); });
+function applyOutline(){
+  const open = store.settings.outline && view === 'doc';
+  $('#outline').hidden = !open;
+  $('#tOutline').classList.toggle('on', !!store.settings.outline);
+  $('#tOutline').title = store.settings.outline ? 'Hide outline' : 'Show outline (headings)';
+  if (open) markActiveHeading();
+}
+$('#tOutline').addEventListener('click', () => { store.settings.outline = !store.settings.outline; applyOutline(); persist(); });
+$('#olClose').addEventListener('click', () => { store.settings.outline = false; applyOutline(); persist(); });
+
+/* ================= views ================= */
+let view = 'doc';
+function setView(v){
+  view = v;
+  $('#vDoc').classList.toggle('on', v === 'doc'); $('#vCols').classList.toggle('on', v === 'cols');
+  $('#canvas').hidden = v !== 'doc'; $('#toolbar').hidden = v !== 'doc'; $('#colView').hidden = v !== 'cols';
+  applyOutline();
+  if (v === 'cols'){ analyze(); renderColumns(); }
+}
+$('#vDoc').addEventListener('click', () => setView('doc'));
+$('#vCols').addEventListener('click', () => setView('cols'));
+
+/* rows: each Korean line paired with the English lines that follow it */
+function buildRows(){
+  const S = store.settings;
+  const rows = []; let cur = null, scene = '', pending = '', gap = true;
+  const finish = () => { if (cur){ rows.push(cur); cur = null; } };
+  const newRow = (b, l) => { cur = { scene, speaker: l.speaker || pending, ko: [], en: [], el: b, adj: !gap }; pending = ''; };
+  for (const b of getBlocks()){
+    const h = b.closest(HEADING_SEL);
+    if (h){ finish(); gap = true; if (h.tagName !== 'H1') scene = elText(h).replace(/\s+/g, ' ').trim(); continue; }
+    const lines = blockLines(b);
+    if (!lines.length){ finish(); gap = true; continue; }
+    let koInThisBlock = false;
+    for (const l of lines){
+      if (l.kind === 'speaker'){ finish(); pending = l.speaker; koInThisBlock = false; continue; }
+      if (l.kind === 'ko'){
+        if (!(cur && koInThisBlock && !cur.en.length && !l.speaker)) { finish(); newRow(b, l); }
+        cur.ko.push(l); koInThisBlock = true; gap = false;
+      } else if (l.kind === 'en'){
+        if (!cur) newRow(b, l);
+        if (!cur.speaker && l.speaker) cur.speaker = l.speaker;
+        cur.en.push(l); koInThisBlock = false; gap = false;
+      }
+    }
+  }
+  finish();
+  // Two speakers in one subtitle: Korean lines right after each other (no blank line between),
+  // followed by English lines where a line starts with a dash ("- It's because…" / "- Didn't do what?").
+  const isDash = l => /^[-\u2010-\u2015]/.test(l.shown);
+  for (let i = rows.length - 2; i >= 0; i--){
+    const a = rows[i], b = rows[i + 1];
+    if (!a.en.length && a.ko.length && b.adj && b.ko.length && b.en.length >= 2 && b.en.some(isDash)){
+      a.ko.forEach(l => { if (!l.speaker && a.speaker) l.speaker = a.speaker; });
+      b.ko.forEach(l => { if (!l.speaker && b.speaker) l.speaker = b.speaker; });
+      b.ko = a.ko.concat(b.ko); b.el = a.el; b.adj = a.adj; b.scene = a.scene; b.multi = true;
+      rows.splice(i, 1);
+    }
+  }
+  rows.forEach(r => { if (r.multi) r.speaker = r.ko.map(l => l.speaker || '').join('\n'); });
+  rows.forEach((r, i) => {
+    r.n = i + 1;
+    r.koText = r.ko.map(l => l.shown).join('\n');
+    r.enText = r.en.map(l => l.shown).join('\n');
+    r.koNo = r.ko.reduce((a, l) => a + l.noSpace, 0);
+    r.enWords = r.en.reduce((a, l) => a + l.words, 0);
+    r.longest = r.en.reduce((a, l) => Math.max(a, l.chars), 0);
+    r.overCount = r.en.filter(l => l.chars > S.maxChars).length;
+    r.tooMany = r.en.length > S.maxLines;
+    r.spell = [];
+    for (const a of avoidList){ if ((r.enText.match(a.re) || []).length) r.spell.push(`“${a.w}” → ${a.e.en || a.e.ko}`); }
+    const checks = [];
+    if (!r.en.length) checks.push('No English yet');
+    if (!r.ko.length) checks.push('No Korean line');
+    if (r.overCount) checks.push(`Over ${S.maxChars} characters (${r.longest})`);
+    if (r.tooMany) checks.push(`${r.en.length} lines (max ${S.maxLines})`);
+    r.spell.forEach(s => checks.push('Spelling: ' + s));
+    r.checks = checks;
+  });
+  return rows;
+}
+let lastRows = [];
+function renderColumns(){
+  const S = store.settings;
+  const rows = lastRows = buildRows();
+  const tb = $('#colTable tbody'); tb.innerHTML = '';
+  if (!rows.length){ tb.innerHTML = '<tr><td colspan="6" class="colempty">No dialogue yet. Type Korean lines with the English underneath in Document view.</td></tr>'; return; }
+  let lastScene = null;
+  const frag = document.createDocumentFragment();
+  for (const r of rows){
+    if (r.scene && r.scene !== lastScene){ const tr = document.createElement('tr'); tr.className = 'scene'; tr.innerHTML = `<td colspan="6">${esc(r.scene)}</td>`; frag.appendChild(tr); }
+    lastScene = r.scene;
+    const tr = document.createElement('tr'); tr.className = 'row';
+    const ko = r.ko.length ? r.ko.map(l => esc(l.shown)).join('<br>') : '<span class="empty">—</span>';
+    const en = r.en.length ? r.en.map(l => `<span class="enl${l.chars > S.maxChars ? ' over' : ''}">${esc(l.shown)}<span class="cnt">${l.chars}</span></span>`).join('') : '<span class="empty">Not translated yet</span>';
+    let tags = '';
+    if (r.overCount) tags += `<span class="tag r">${r.longest} chars</span>`;
+    if (r.tooMany) tags += `<span class="tag a">${r.en.length} lines</span>`;
+    r.spell.forEach(s => tags += `<span class="tag p">${esc(s)}</span>`);
+    if (!r.en.length) tags += '<span class="tag a">No English</span>';
+    if (!tags) tags = '<span class="tag ok">OK</span>';
+    tr.innerHTML = `<td class="num">${r.n}</td><td class="spk">${esc(r.speaker || '').replace(/\n/g, '<br>')}</td><td class="ko">${ko}</td><td class="en">${en}</td><td class="met">${r.ko.length ? r.koNo + '자' : ''}${r.ko.length && r.en.length ? '<br>' : ''}${r.en.length ? r.enWords + ' words' : ''}</td><td>${tags}</td>`;
+    tr.addEventListener('click', () => jumpTo(r.el));
+    frag.appendChild(tr);
+  }
+  tb.appendChild(frag);
+}
+const SHEET_HEAD = ['#', 'Scene', 'Speaker', 'Korean', 'English', 'Korean characters (no spaces)', 'English words', 'Longest English line', 'Check'];
+function rowMatrix(){
+  analyze();
+  return buildRows().map(r => [r.n, r.scene, r.speaker || '', r.koText, r.enText, r.koNo, r.enWords, r.longest, r.checks.join('; ')]);
+}
+async function copyForSheets(){
+  trimAllEnds(false);
+  const m = rowMatrix();
+  const cell = v => esc(String(v)).replace(/\n/g, '<br style="mso-data-placement:same-cell">');
+  const html = '<table><thead><tr>' + SHEET_HEAD.map(h => `<th>${esc(h)}</th>`).join('') + '</tr></thead><tbody>' +
+    m.map(r => '<tr>' + r.map(v => `<td>${cell(v)}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+  const tsvCell = v => { const s = String(v); return /[\t\n"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const tsv = [SHEET_HEAD].concat(m).map(r => r.map(tsvCell).join('\t')).join('\n');
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([tsv], { type: 'text/plain' }) })]);
+    toast(`Copied ${m.length} rows. Paste into Google Sheets.`);
+  } catch(e){
+    const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-9999px;top:0'; box.innerHTML = html; document.body.appendChild(box);
+    const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    try { document.execCommand('copy'); toast(`Copied ${m.length} rows. Paste into Google Sheets.`); } catch(_) { toast('Couldn’t copy. Use Download .xlsx instead.'); }
+    s.removeAllRanges(); box.remove();
+  }
+}
+
+/* ================= ZIP writer (no compression, no libraries) ================= */
+const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8){ let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files, mime){
+  const enc = new TextEncoder(); const parts = [], central = []; let offset = 0;
+  const d = new Date(); const dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1); const dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const f of files){
+    const name = enc.encode(f.name); const data = typeof f.data === 'string' ? enc.encode(f.data) : f.data; const crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    parts.push(new Uint8Array(lh.buffer), name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+    ch.setUint16(28, name.length, true); ch.setUint16(30, 0, true); ch.setUint16(32, 0, true); ch.setUint16(34, 0, true); ch.setUint16(36, 0, true); ch.setUint32(38, 0, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + data.length;
+  }
+  const cdSize = central.reduce((a, b) => a + b.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: mime });
+}
+
+/* ================= DOCX ================= */
+const XML_HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+const W_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+function paperTwips(){ return store.settings.paper === 'Letter' ? { w:12240, h:15840 } : { w:11906, h:16838 }; }
+function toHex(c){
+  const m = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?/.exec(c || ''); if (!m) return null;
+  if (m[4] !== undefined && parseFloat(m[4]) === 0) return null;
+  return [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+function firstFamily(f){ return (f || '').split(',')[0].trim().replace(/^["']|["']$/g, ''); }
+function docxFiles(bodyXml, numberingXml, title){
+  const pg = paperTwips();
+  const doc = `${XML_HEAD}<w:document ${W_NS}><w:body>${bodyXml}<w:sectPr><w:pgSz w:w="${pg.w}" w:h="${pg.h}"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const styles = `${XML_HEAD}<w:styles ${W_NS}>
+<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Malgun Gothic" w:cs="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-US" w:eastAsia="ko-KR" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>
+<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="160" w:line="240" w:lineRule="auto"/></w:pPr><w:rPr><w:sz w:val="52"/><w:szCs w:val="52"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="360" w:after="120" w:line="276" w:lineRule="auto"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:sz w:val="36"/><w:szCs w:val="36"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="280" w:after="80" w:line="276" w:lineRule="auto"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:color w:val="434343"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="60"/><w:outlineLvl w:val="2"/></w:pPr><w:rPr><w:color w:val="666666"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:style>
+<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>
+<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:basedOn w:val="TableNormal"/><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/><w:left w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/><w:right w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/></w:tblBorders><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>
+</w:styles>`;
+  const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  return [
+    { name:'[Content_Types].xml', data:`${XML_HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>` },
+    { name:'_rels/.rels', data:`${XML_HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>` },
+    { name:'docProps/core.xml', data:`${XML_HEAD}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xmlEsc(title)}</dc:title><dc:creator>Dialogue Docs</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>` },
+    { name:'word/_rels/document.xml.rels', data:`${XML_HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>` },
+    { name:'word/document.xml', data: doc },
+    { name:'word/styles.xml', data: styles },
+    { name:'word/numbering.xml', data: numberingXml || `${XML_HEAD}<w:numbering ${W_NS}></w:numbering>` }
+  ];
+}
+function runXml(text, f){
+  let pr = '';
+  if (f.font){ const n = xmlEsc(f.font); pr += `<w:rFonts w:ascii="${n}" w:hAnsi="${n}" w:eastAsia="${n}" w:cs="${n}"/>`; }
+  if (f.b) pr += '<w:b/><w:bCs/>';
+  if (f.i) pr += '<w:i/><w:iCs/>';
+  if (f.s) pr += '<w:strike/>';
+  if (f.color) pr += `<w:color w:val="${f.color}"/>`;
+  if (f.sz) pr += `<w:sz w:val="${f.sz}"/><w:szCs w:val="${f.sz}"/>`;
+  if (f.u) pr += '<w:u w:val="single"/>';
+  if (f.bg) pr += `<w:shd w:val="clear" w:color="auto" w:fill="${f.bg}"/>`;
+  const body = String(text).split('\t').map(x => x ? `<w:t xml:space="preserve">${xmlEsc(x)}</w:t>` : '').join('<w:tab/>');
+  return `<w:r>${pr ? '<w:rPr>' + pr + '</w:rPr>' : ''}${body}</w:r>`;
+}
+function plainPara(text, opts){
+  opts = opts || {};
+  const ppr = (opts.style ? `<w:pStyle w:val="${opts.style}"/>` : '') + (opts.spacing ? '<w:spacing w:line="276" w:lineRule="auto"/>' : '');
+  const f = { b: !!opts.b, color: opts.color || null };
+  return `<w:p>${ppr ? '<w:pPr>' + ppr + '</w:pPr>' : ''}${text ? runXml(text, f) : ''}</w:p>`;
+}
+function buildDocx(){
+  const edCS = getComputedStyle(editor);
+  const edBase = { color: edCS.color, px: parseFloat(edCS.fontSize), family: firstFamily(edCS.fontFamily) };
+  const lists = new Map(); let nextNum = 1;
+  let body = '';
+  for (const b of getBlocks()){
+    const h = b.closest(HEADING_SEL);
+    const bcs = getComputedStyle(b);
+    const base = h ? { color: bcs.color, px: parseFloat(bcs.fontSize), family: firstFamily(bcs.fontFamily) } : edBase;
+    // collect runs
+    const items = [];
+    const fmtFor = node => {
+      const el = node.parentElement; const cs = getComputedStyle(el); const f = {};
+      f.b = parseInt(cs.fontWeight, 10) >= 600 && !(h && el === b);
+      if (h){ let a = el; f.b = false; while (a && a !== b){ if (a.tagName === 'B' || a.tagName === 'STRONG' || /^(bold|[6-9]00)$/.test(a.style.fontWeight)) { f.b = !(/^(normal|[1-5]00)$/.test(a.style.fontWeight)); break; } a = a.parentElement; } }
+      f.i = cs.fontStyle === 'italic' || cs.fontStyle === 'oblique';
+      for (let a = el; a; a = a.parentElement){
+        const st = a.style; const dec = (st.textDecorationLine || st.textDecoration || '');
+        if (a.tagName === 'U' || /underline/.test(dec)) f.u = true;
+        if (/^(S|STRIKE|DEL)$/.test(a.tagName) || /line-through/.test(dec)) f.s = true;
+        if (!f.bg && st.backgroundColor){ const hx = toHex(st.backgroundColor); if (hx) f.bg = hx; }
+        if (a === b) break;
+      }
+      if (cs.color !== base.color){ const hx = toHex(cs.color); if (hx) f.color = hx; }
+      const px = parseFloat(cs.fontSize); if (Math.abs(px - base.px) > 0.3) f.sz = Math.max(2, Math.round(px * 1.5));
+      const fam = firstFamily(cs.fontFamily); if (fam && fam !== base.family) f.font = fam;
+      return f;
+    };
+    const walk = node => {
+      for (const ch of node.childNodes){
+        if (ch.nodeType === 3){ const t = ch.data.replace(/[ \r\n]+/g, ' '); if (t) items.push({ t:'text', text:t, f: fmtFor(ch) }); }
+        else if (ch.nodeType === 1){
+          if (ch.tagName === 'BR') items.push({ t:'br' });
+          else if (!ch.matches(BLOCK_SEL + ',ul,ol')) walk(ch);
+        }
+      }
+    };
+    walk(b);
+    while (items.length && items[items.length - 1].t === 'br') items.pop();
+    // trim leading/trailing collapsible spaces
+    if (items.length && items[0].t === 'text') items[0].text = items[0].text.replace(/^ +/, '');
+    const last = items[items.length - 1]; if (last && last.t === 'text') last.text = last.text.replace(/ +$/, '');
+    // merge adjacent identical runs
+    const merged = [];
+    for (const it of items){
+      const prev = merged[merged.length - 1];
+      if (prev && prev.t === 'text' && it.t === 'text' && JSON.stringify(prev.f) === JSON.stringify(it.f)) prev.text += it.text;
+      else merged.push(Object.assign({}, it));
+    }
+    // paragraph properties
+    let ppr = '';
+    if (h) ppr += `<w:pStyle w:val="${({ H1:'Title', H2:'Heading1', H3:'Heading2' })[h.tagName] || 'Heading3'}"/>`;
+    const li = b.closest('li');
+    if (li){
+      const ancestors = []; for (let a = li.parentElement; a && a !== editor; a = a.parentElement) if (a.tagName === 'UL' || a.tagName === 'OL') ancestors.push(a);
+      const outer = ancestors[ancestors.length - 1]; const lvl = Math.min(8, ancestors.length - 1);
+      if (outer){
+        if (!lists.has(outer)) lists.set(outer, { id: nextNum++, levels: {} });
+        const L = lists.get(outer); if (!L.levels[lvl]) L.levels[lvl] = ancestors[0].tagName;
+        ppr += `<w:numPr><w:ilvl w:val="${lvl}"/><w:numId w:val="${L.id}"/></w:numPr>`;
+      }
+    }
+    let bq = 0; for (let a = b; a && a !== editor; a = a.parentElement) if (a.tagName === 'BLOCKQUOTE') bq++;
+    if (bq && !li) ppr += `<w:ind w:left="${bq * 720}"/>`;
+    const jc = ({ center:'center', right:'right', end:'right', justify:'both' })[bcs.textAlign];
+    if (jc) ppr += `<w:jc w:val="${jc}"/>`;
+    const runs = merged.map(it => it.t === 'br' ? '<w:r><w:br/></w:r>' : runXml(it.text, it.f)).join('');
+    body += `<w:p>${ppr ? '<w:pPr>' + ppr + '</w:pPr>' : ''}${runs}</w:p>`;
+  }
+  if (!body) body = '<w:p/>';
+  // numbering
+  let abs = '', nums = '';
+  for (const L of lists.values()){
+    let lv = '';
+    for (let i = 0; i < 9; i++){
+      const type = L.levels[i] || (L.levels[0] === 'OL' ? 'OL' : 'UL');
+      const ind = `<w:pPr><w:ind w:left="${720 * (i + 1)}" w:hanging="360"/></w:pPr>`;
+      lv += type === 'OL'
+        ? `<w:lvl w:ilvl="${i}"><w:start w:val="1"/><w:numFmt w:val="${['decimal','lowerLetter','lowerRoman'][i % 3]}"/><w:lvlText w:val="%${i + 1}."/><w:lvlJc w:val="left"/>${ind}</w:lvl>`
+        : `<w:lvl w:ilvl="${i}"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="${['•','◦','▪'][i % 3]}"/><w:lvlJc w:val="left"/>${ind}</w:lvl>`;
+    }
+    abs += `<w:abstractNum w:abstractNumId="${L.id}"><w:multiLevelType w:val="hybridMultilevel"/>${lv}</w:abstractNum>`;
+    nums += `<w:num w:numId="${L.id}"><w:abstractNumId w:val="${L.id}"/></w:num>`;
+  }
+  const numbering = `${XML_HEAD}<w:numbering ${W_NS}>${abs}${nums}</w:numbering>`;
+  return makeZip(docxFiles(body, numbering, $('#docTitle').value || 'Untitled document'), DOCX_MIME);
+}
+function buildDocxTable(){
+  analyze();
+  const rows = buildRows();
+  const pg = paperTwips(); const usable = pg.w - 2880; const wNum = 620; const wSpk = 1400; const wCol = Math.floor((usable - wNum - wSpk) / 2);
+  const cellParas = (text, opts) => (text ? text.split('\n') : ['']).map(t => plainPara(t, opts)).join('');
+  const tc = (w, inner, shade, span) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${span ? `<w:gridSpan w:val="${span}"/>` : ''}${shade ? `<w:shd w:val="clear" w:color="auto" w:fill="${shade}"/>` : ''}</w:tcPr>${inner}</w:tc>`;
+  let x = plainPara($('#docTitle').value || 'Untitled document', { style:'Title' });
+  x += `<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="${wNum + wSpk + 2 * wCol}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/></w:tblPr><w:tblGrid><w:gridCol w:w="${wNum}"/><w:gridCol w:w="${wSpk}"/><w:gridCol w:w="${wCol}"/><w:gridCol w:w="${wCol}"/></w:tblGrid>`;
+  x += `<w:tr><w:trPr><w:tblHeader/></w:trPr>${tc(wNum, plainPara('#', { b:true }), 'E8EAED')}${tc(wSpk, plainPara('Speaker', { b:true }), 'E8EAED')}${tc(wCol, plainPara('Korean', { b:true }), 'E8EAED')}${tc(wCol, plainPara('English', { b:true }), 'E8EAED')}</w:tr>`;
+  let lastScene = null;
+  for (const r of rows){
+    if (r.scene && r.scene !== lastScene) x += `<w:tr>${tc(wNum + wSpk + 2 * wCol, plainPara(r.scene, { b:true }), 'F3F3F3', 4)}</w:tr>`;
+    lastScene = r.scene;
+    x += `<w:tr><w:trPr><w:cantSplit/></w:trPr>${tc(wNum, plainPara(String(r.n), { color:'808080' }))}${tc(wSpk, cellParas(r.speaker || '', { b:true, spacing:true }))}${tc(wCol, cellParas(r.koText, { spacing:true }))}${tc(wCol, cellParas(r.enText, { spacing:true }))}</w:tr>`;
+  }
+  if (!rows.length) x += `<w:tr>${tc(wNum, plainPara(''))}${tc(wSpk, plainPara(''))}${tc(wCol, plainPara(''))}${tc(wCol, plainPara(''))}</w:tr>`;
+  x += '</w:tbl><w:p/>';
+  return makeZip(docxFiles(x, null, $('#docTitle').value || 'Untitled document'), DOCX_MIME);
+}
+
+/* ================= XLSX ================= */
+function colLetter(i){ let s = ''; i++; while (i > 0){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+function sheetXml(head, rows, widths){
+  const cell = (v, r, c, style) => {
+    const ref = colLetter(c) + r;
+    if (typeof v === 'number') return `<c r="${ref}" s="${style}"><v>${v}</v></c>`;
+    const s = String(v == null ? '' : v); if (!s) return '';
+    return `<c r="${ref}" t="inlineStr" s="${style}"><is><t xml:space="preserve">${xmlEsc(s)}</t></is></c>`;
+  };
+  let data = `<row r="1">${head.map((h, c) => cell(h, 1, c, 2)).join('')}</row>`;
+  rows.forEach((row, i) => { data += `<row r="${i + 2}">${row.map((v, c) => cell(v, i + 2, c, 1)).join('')}</row>`; });
+  const cols = widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
+  return `${XML_HEAD}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols}</cols><sheetData>${data}</sheetData><autoFilter ref="A1:${colLetter(head.length - 1)}${rows.length + 1}"/></worksheet>`;
+}
+function buildXlsx(){
+  const m = rowMatrix();
+  analyze();
+  const gHead = ['Korean', 'English (approved)', 'Notes', 'Flag spellings', 'Uses in Korean', 'Uses in English', 'Flagged spellings found'];
+  const gRows = sortedGloss().map(e => { const c = glossCounts[e.id] || {}; return [e.ko || '', e.en || '', e.notes || '', e.avoid || '', c.ko || 0, c.en || 0, c.bad || 0]; });
+  const styles = `${XML_HEAD}<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EAED"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const files = [
+    { name:'[Content_Types].xml', data:`${XML_HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>` },
+    { name:'_rels/.rels', data:`${XML_HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name:'xl/workbook.xml', data:`${XML_HEAD}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Dialogue" sheetId="1" r:id="rId1"/><sheet name="Glossary" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Dialogue!$A$1:$I$${m.length + 1}</definedName><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">Glossary!$A$1:$G$${gRows.length + 1}</definedName></definedNames></workbook>` },
+    { name:'xl/_rels/workbook.xml.rels', data:`${XML_HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+    { name:'xl/styles.xml', data: styles },
+    { name:'xl/worksheets/sheet1.xml', data: sheetXml(SHEET_HEAD, m, [6, 18, 12, 46, 46, 14, 12, 14, 36]) },
+    { name:'xl/worksheets/sheet2.xml', data: sheetXml(gHead, gRows, [16, 22, 44, 28, 12, 12, 14]) }
+  ];
+  return makeZip(files, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+
+/* ================= glossary ================= */
+let editingId = null;
+function sortedGloss(){ return gloss.slice().sort((a, b) => (a.ko || a.en || '').localeCompare(b.ko || b.en || '', 'ko')); }
+function renderGloss(){
+  $('#glossN').textContent = gloss.length;
+  const q = $('#gSearch').value.trim().toLowerCase();
+  const list = $('#gList'); list.innerHTML = '';
+  const items = sortedGloss().filter(e => !q || [e.ko, e.en, e.notes, e.avoid].join(' ').toLowerCase().includes(q));
+  if (!gloss.length){ list.innerHTML = '<div class="gempty">No names yet.<br>Add a character name or recurring term and its approved English spelling.</div>'; }
+  else if (!items.length){ list.innerHTML = '<div class="gempty">No matches.</div>'; }
+  for (const e of items){
+    const d = document.createElement('div'); d.className = 'gitem'; d.dataset.id = e.id;
+    d.innerHTML = `<div class="gtop">${e.ko ? `<span class="gko">${esc(e.ko)}</span>` : ''}${e.ko && e.en ? '<span class="garrow">→</span>' : ''}${e.en ? `<span class="gen">${esc(e.en)}</span>` : ''}</div>
+      ${e.notes ? `<div class="gnotes">${esc(e.notes)}</div>` : ''}
+      <div class="gmeta"><span class="gc"></span>${e.avoid ? ` · Flags: ${esc(splitList(e.avoid).join(', '))}` : ''}</div>
+      <div class="gact"><button data-act="insert" title="Insert the English spelling at your cursor">Insert</button><button data-act="edit">Edit</button><button data-act="del" class="d">Delete</button></div>`;
+    d.addEventListener('mousedown', ev => { if (ev.target.dataset.act === 'insert') ev.preventDefault(); });
+    d.addEventListener('click', ev => {
+      const act = ev.target.dataset && ev.target.dataset.act;
+      if (act === 'insert'){ if (view !== 'doc') setView('doc'); restoreSel(); document.execCommand('insertText', false, e.en || e.ko); normalizeRoot(); afterChange(); return; }
+      if (act === 'edit'){ openGlossForm(e); return; }
+      if (act === 'del'){ if (!confirmTwice('g:' + e.id, 'Click Delete again to remove “' + (e.ko || e.en) + '”')) return; gloss = gloss.filter(x => x.id !== e.id); glossChanged(); return; }
+      openFind(e.en || e.ko);
+    });
+    list.appendChild(d);
+  }
+  updateGlossCounts();
+  // other docs for import
+  const sel = $('#gImportDoc'); const keep = sel.value;
+  sel.innerHTML = '<option value="">Copy names from another document…</option>' + Object.entries(store.docs)
+    .filter(([id, d]) => id !== currentId && Array.isArray(d.glossary) && d.glossary.length)
+    .map(([id, d]) => `<option value="${id}">${esc(d.title)} (${d.glossary.length})</option>`).join('');
+  sel.value = keep && sel.querySelector(`option[value="${keep}"]`) ? keep : '';
+}
+function updateGlossCounts(){
+  $$('#gList .gitem').forEach(d => {
+    const c = glossCounts[d.dataset.id]; if (!c) return;
+    d.querySelector('.gc').innerHTML = `KO ${c.ko} · EN ${c.en}${c.bad ? ` · <span class="gbad">${c.bad} flagged</span>` : ''}`;
+    d.classList.toggle('bad', c.bad > 0);
+  });
+}
+function glossChanged(){ analyze(); renderGloss(); if (view === 'cols') renderColumns(); scheduleSave(); }
+function openGlossForm(e){
+  editingId = e ? e.id : null;
+  $('#gForm').hidden = false; $('#gAddBtn').hidden = true;
+  $('#gSave').textContent = e ? 'Save' : 'Add';
+  if (e){ $('#gKo').value = e.ko || ''; $('#gEn').value = e.en || ''; $('#gNotes').value = e.notes || ''; $('#gAvoid').value = e.avoid || ''; }
+  else {
+    ['#gKo','#gEn','#gNotes','#gAvoid'].forEach(s => $(s).value = '');
+    const sel = savedRange && !savedRange.collapsed ? savedRange.toString().trim() : '';
+    if (sel && sel.length < 40 && !sel.includes('\n')){ if (HANGUL.test(sel)) $('#gKo').value = sel; else $('#gEn').value = sel; }
+  }
+  $(e || !$('#gKo').value ? '#gKo' : '#gEn').focus();
+}
+function closeGlossForm(){ $('#gForm').hidden = true; $('#gAddBtn').hidden = false; editingId = null; }
+$('#gAddBtn').addEventListener('click', () => openGlossForm(null));
+$('#gCancel').addEventListener('click', closeGlossForm);
+$('#gForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const v = { ko: $('#gKo').value.trim(), en: $('#gEn').value.trim(), notes: $('#gNotes').value.trim(), avoid: splitList($('#gAvoid').value).join(', ') };
+  if (!v.ko && !v.en){ toast('Add at least the Korean or the English.'); return; }
+  if (editingId){ Object.assign(gloss.find(x => x.id === editingId) || {}, v); }
+  else {
+    const dup = v.ko && gloss.find(x => x.ko === v.ko);
+    if (dup){ Object.assign(dup, v); toast('Updated the existing entry for ' + v.ko); }
+    else gloss.push(Object.assign({ id: uid() }, v));
+  }
+  closeGlossForm(); glossChanged();
+});
+$('#gSearch').addEventListener('input', renderGloss);
+$('#gImportDoc').addEventListener('change', e => {
+  const d = store.docs[e.target.value]; if (!d) return;
+  const n = mergeGloss(d.glossary || []); e.target.value = ''; glossChanged();
+  toast(`Copied ${n} ${n === 1 ? 'entry' : 'entries'} from “${d.title}”`);
+});
+function mergeGloss(list){
+  let n = 0;
+  for (const g of list){
+    if (!g || (!g.ko && !g.en)) continue;
+    const v = { ko: (g.ko || '').trim(), en: (g.en || '').trim(), notes: (g.notes || '').trim(), avoid: splitList(g.avoid).join(', ') };
+    const ex = gloss.find(x => (v.ko && x.ko === v.ko) || (!v.ko && v.en && x.en === v.en));
+    if (ex) Object.assign(ex, v); else gloss.push(Object.assign({ id: uid() }, v));
+    n++;
+  }
+  return n;
+}
+function csvField(s){ s = String(s == null ? '' : s); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function parseCSV(text){
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){ if (c === '"'){ if (text[i + 1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',' || c === '\t'){ row.push(f); f = ''; }
+    else if (c === '\n'){ row.push(f); rows.push(row); row = []; f = ''; }
+    else if (c !== '\r') f += c;
+  }
+  if (f || row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+$('#gExportCsv').addEventListener('click', () => {
+  const lines = [['Korean','English','Notes','Flag spellings']].concat(sortedGloss().map(e => [e.ko, e.en, e.notes, e.avoid]));
+  download(new Blob(['\ufeff' + lines.map(r => r.map(csvField).join(',')).join('\r\n')], { type:'text/csv' }), docName() + ' glossary.csv');
+});
+$('#gImportCsv').addEventListener('click', () => $('#gCsvFile').click());
+$('#gCsvFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const rows = parseCSV((await f.text()).replace(/^\ufeff/, ''));
+  if (rows.length && /korean|한국어|원문|^ko$/i.test(rows[0][0] || '')) rows.shift();
+  const n = mergeGloss(rows.map(r => ({ ko: r[0], en: r[1], notes: r[2], avoid: r[3] })));
+  glossChanged(); toast(`Imported ${n} ${n === 1 ? 'entry' : 'entries'}`);
+});
+
+/* sidebar tabs */
+$$('.tab').forEach(t => t.addEventListener('click', () => {
+  $$('.tab').forEach(x => x.classList.toggle('on', x === t));
+  $('#tabCounts').hidden = t.dataset.tab !== 'counts'; $('#tabGloss').hidden = t.dataset.tab !== 'gloss';
+}));
+
+/* ================= find & replace ================= */
+let matches = [], mIdx = -1;
+function openFind(term){
+  if (view !== 'doc') setView('doc');
+  $('#findBar').classList.add('open');
+  if (term) $('#findInput').value = term;
+  else { const s = getSelection().toString(); if (s && !s.includes('\n') && s.length < 100) $('#findInput').value = s; }
+  $('#findInput').focus(); $('#findInput').select();
+  mIdx = 0; runFind();
+}
+function closeFind(){ $('#findBar').classList.remove('open'); clearFind(); editor.focus(); }
+function clearFind(){ matches = []; mIdx = -1; $('#findCount').textContent = ''; if (hasHL){ CSS.highlights.delete('dd-find'); CSS.highlights.delete('dd-find-cur'); } }
+function collect(){
+  const q = $('#findInput').value; const cs = $('#matchCase').checked;
+  const out = []; if (!q) return out;
+  const qq = cs ? q : q.toLowerCase();
+  const w = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())){
+    const t = cs ? n.data : n.data.toLowerCase(); let i = 0;
+    while ((i = t.indexOf(qq, i)) !== -1){ const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + q.length); out.push(r); i += q.length; }
+  }
+  return out;
+}
+function paint(){
+  $('#findCount').textContent = !$('#findInput').value ? '' : matches.length ? `${mIdx + 1} of ${matches.length}` : 'No results';
+  if (!hasHL) return;
+  CSS.highlights.set('dd-find', new Highlight(...matches));
+  if (matches[mIdx]) CSS.highlights.set('dd-find-cur', new Highlight(matches[mIdx])); else CSS.highlights.delete('dd-find-cur');
+}
+function showCurrent(){
+  const r = matches[mIdx]; if (!r) return;
+  const el = r.startContainer.parentElement; if (el) el.scrollIntoView({ block: 'center' });
+  if (!hasHL){ const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+}
+function runFind(){
+  matches = collect();
+  if (!matches.length){ mIdx = -1; paint(); return; }
+  mIdx = Math.max(0, Math.min(mIdx, matches.length - 1));
+  paint(); showCurrent();
+}
+function step(dir){ matches = collect(); if (!matches.length){ mIdx = -1; paint(); return; } mIdx = (mIdx + dir + matches.length) % matches.length; paint(); showCurrent(); }
+$('#findInput').addEventListener('input', () => { mIdx = 0; runFind(); });
+$('#matchCase').addEventListener('change', () => { mIdx = 0; runFind(); });
+$('#findInput').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); step(e.shiftKey ? -1 : 1); } });
+$('#findNext').addEventListener('click', () => step(1));
+$('#findPrev').addEventListener('click', () => step(-1));
+$('#findClose').addEventListener('click', closeFind);
+function replaceRange(r, text){
+  editor.focus({ preventScroll: true });
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  if (text) document.execCommand('insertText', false, text); else document.execCommand('delete');
+}
+$('#replaceOne').addEventListener('click', () => {
+  matches = collect(); if (!matches.length) return;
+  if (mIdx < 0 || mIdx >= matches.length) mIdx = 0;
+  replaceRange(matches[mIdx], $('#replaceInput').value);
+  normalizeRoot(); afterChange();
+  matches = collect(); if (mIdx >= matches.length) mIdx = 0; paint(); showCurrent();
+  $('#replaceInput').focus();
+});
+$('#replaceAll').addEventListener('click', () => {
+  matches = collect(); const n = matches.length; if (!n) return;
+  const rep = $('#replaceInput').value;
+  for (let i = matches.length - 1; i >= 0; i--) replaceRange(matches[i], rep);
+  normalizeRoot(); afterChange();
+  mIdx = -1; matches = collect(); paint();
+  toast(`Replaced ${n} ${n === 1 ? 'match' : 'matches'}`);
+  $('#replaceInput').focus();
+});
+
+/* ================= init ================= */
+try { document.execCommand('defaultParagraphSeparator', false, 'p'); document.execCommand('styleWithCSS', false, true); } catch(e){}
+loadStore();
+applySettings();
+applyTheme();
+applyOutline();
+if (!Object.keys(store.docs).length) createDoc('Sample dialogue', SAMPLE, SAMPLE_GLOSS);
+else openDoc(store.docs[store.current] ? store.current : Object.keys(store.docs)[0]);
+setStatus();
+initFS();
+
+// test hooks
+window.DD = { useFolder, saveAllToFolder, countText, buildDocx, buildDocxTable, buildXlsx, buildRows, setView };
+})();
+</script>
+</body>
+</html>
