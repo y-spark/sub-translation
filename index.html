@@ -75,6 +75,9 @@ header{background:var(--chrome);padding:8px 16px 2px;display:flex;align-items:fl
 .seg button.on{background:var(--panel);color:var(--bluetx);box-shadow:0 1px 2px rgba(0,0,0,.15)}
 .iconbtn{border:0;background:none;width:34px;height:34px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
 .iconbtn:hover{background:var(--hover)}
+.iconbtn.on{background:var(--active);color:var(--bluetx)}
+.tabclose{flex:none;border:0;background:none;width:40px;cursor:pointer;color:var(--muted);font-size:15px}
+.tabclose:hover{color:var(--text);background:var(--hover)}
 
 /* ---------- toolbar ---------- */
 .toolbar{margin:4px 12px 8px;background:var(--tb);border-radius:24px;padding:3px 10px;display:flex;align-items:center;gap:1px;flex-wrap:wrap}
@@ -288,6 +291,7 @@ details ul{padding-left:18px;margin:6px 0}
       <button id="vDoc" class="on">Document</button>
       <button id="vCols">Columns</button>
     </div>
+    <button class="iconbtn on" id="sideBtn" title="Hide counts &amp; glossary"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4 16H5V5h10v14zm4 0h-2V5h2v14z"/></svg></button>
     <button class="iconbtn" id="themeBtn" title="Switch to dark mode"></button>
   </div>
   <input id="fileInput" type="file" accept=".docx,.html,.htm,.txt" hidden>
@@ -380,20 +384,19 @@ details ul{padding-left:18px;margin:6px 0}
     </div>
   </div>
 
-  <aside>
+  <aside id="side">
     <div class="tabs">
       <button class="tab on" data-tab="counts">Counts &amp; checks</button>
       <button class="tab" data-tab="gloss">Glossary<span class="pill" id="glossN">0</span></button>
+      <button class="tabclose" id="sideClose" title="Hide this panel">✕</button>
     </div>
 
     <section class="tabbody" id="tabCounts">
       <h3>Korean source</h3>
       <div class="ko">
-        <div class="big"><span class="lbl">Characters (no spaces)</span><span class="num" id="sKoNo">0</span></div>
-        <div class="stat"><span>Characters (with spaces)</span><b id="sKoWith">0</b></div>
-        <div class="stat"><span>Hangul only</span><b id="sHangul">0</b></div>
+        <div class="big"><span class="lbl">Characters (with spaces)</span><span class="num" id="sKoWith">0</span></div>
+        <div class="stat"><span>Characters (no spaces)</span><b id="sKoNo">0</b></div>
         <div class="stat"><span>Korean lines</span><b id="sKoLines">0</b></div>
-        <div class="stat" title="Names at the start of a line (shown in blue) are not counted"><span>Speaker names (not counted)</span><b id="sSpk">0</b></div>
       </div>
       <h3>English translation</h3>
       <div class="en">
@@ -413,8 +416,8 @@ details ul{padding-left:18px;margin:6px 0}
 
       <h3>Selection</h3>
       <div id="selBox">
-        <div class="stat"><span>Korean characters (no spaces)</span><b id="xKoNo">0</b></div>
         <div class="stat"><span>Korean characters (with spaces)</span><b id="xKoWith">0</b></div>
+        <div class="stat"><span>Korean characters (no spaces)</span><b id="xKoNo">0</b></div>
         <div class="stat"><span>English words</span><b id="xEnWords">0</b></div>
         <div class="stat"><span>English characters (with spaces)</span><b id="xEnChars">0</b></div>
         <div class="stat"><span>English characters (no spaces)</span><b id="xEnNo">0</b></div>
@@ -588,7 +591,7 @@ function blockLines(b){
 
 /* ================= storage ================= */
 const STORE_KEY = 'dialogueDocs.v1';
-const DEFAULT_SETTINGS = { maxChars:37, maxLines:2, badges:true, paper:'A4', theme:null, outline:true, speakers:true, ellipsis:true, fsDocx:true, trimEnds:true };
+const DEFAULT_SETTINGS = { maxChars:37, maxLines:2, badges:true, paper:'A4', theme:null, outline:true, speakers:true, ellipsis:true, fsDocx:true, trimEnds:true, side:true };
 let store = { docs:{}, current:null, files:{}, settings:Object.assign({}, DEFAULT_SETTINGS) };
 let storageOK = true;
 function loadStore(){
@@ -843,7 +846,7 @@ function analyze(){
   flush();
 
   $('#sKoNo').textContent = fmt(t.koNo); $('#sKoWith').textContent = fmt(t.koWith);
-  $('#sHangul').textContent = fmt(t.hangul); $('#sKoLines').textContent = fmt(t.koLines);
+  $('#sKoLines').textContent = fmt(t.koLines);
   $('#sEnWords').textContent = fmt(t.enWords); $('#sEnChars').textContent = fmt(t.enChars); $('#sEnNo').textContent = fmt(t.enNo); $('#sEnLines').textContent = fmt(t.enLines);
   $('#nOver').textContent = over.length; $('#nTall').textContent = tall.length; $('#nSpell').textContent = spell.length;
   $('#cOver').classList.toggle('bad', over.length > 0);
@@ -864,7 +867,6 @@ function analyze(){
   });
   paintAvoid();
   if (hasHL){ if (spRanges.length) CSS.highlights.set('dd-speaker', new Highlight(...spRanges)); else CSS.highlights.delete('dd-speaker'); }
-  $('#sSpk').textContent = fmt(t.spk);
   updateGlossCounts();
   renderOutline();
 }
@@ -1194,9 +1196,8 @@ $('#copyCounts').addEventListener('click', () => {
   const t = analyze.totals || {};
   copyText([
     'Document: ' + ($('#docTitle').value || 'Untitled document'),
-    'Korean source: characters (no spaces): ' + fmt(t.koNo),
     'Korean source: characters (with spaces): ' + fmt(t.koWith),
-    'Korean source: Hangul only: ' + fmt(t.hangul),
+    'Korean source: characters (no spaces): ' + fmt(t.koNo),
     'English translation: words: ' + fmt(t.enWords),
     'English translation: characters (with spaces): ' + fmt(t.enChars),
     'English translation: characters (no spaces): ' + fmt(t.enNo)
@@ -1443,6 +1444,16 @@ function applyOutline(){
 }
 $('#tOutline').addEventListener('click', () => { store.settings.outline = !store.settings.outline; applyOutline(); persist(); });
 $('#olClose').addEventListener('click', () => { store.settings.outline = false; applyOutline(); persist(); });
+
+/* ================= side panel (counts & glossary) ================= */
+function applySide(){
+  const open = store.settings.side !== false;
+  $('#side').hidden = !open;
+  $('#sideBtn').classList.toggle('on', open);
+  $('#sideBtn').title = open ? 'Hide counts & glossary' : 'Show counts & glossary';
+}
+$('#sideBtn').addEventListener('click', () => { store.settings.side = store.settings.side === false; applySide(); persist(); });
+$('#sideClose').addEventListener('click', () => { store.settings.side = false; applySide(); persist(); });
 
 /* ================= views ================= */
 let view = 'doc';
@@ -1979,6 +1990,7 @@ loadStore();
 applySettings();
 applyTheme();
 applyOutline();
+applySide();
 if (!Object.keys(store.docs).length) createDoc('Sample dialogue', SAMPLE, SAMPLE_GLOSS);
 else openDoc(store.docs[store.current] ? store.current : Object.keys(store.docs)[0]);
 setStatus();
