@@ -396,6 +396,7 @@ details ul{padding-left:18px;margin:6px 0}
       <div class="ko">
         <div class="big"><span class="lbl">Characters (with spaces)</span><span class="num" id="sKoWith">0</span></div>
         <div class="stat"><span>Characters (no spaces)</span><b id="sKoNo">0</b></div>
+        <div class="stat"><span>Words (어절)</span><b id="sKoWords">0</b></div>
         <div class="stat"><span>Korean lines</span><b id="sKoLines">0</b></div>
       </div>
       <h3>English translation</h3>
@@ -418,6 +419,7 @@ details ul{padding-left:18px;margin:6px 0}
       <div id="selBox">
         <div class="stat"><span>Korean characters (with spaces)</span><b id="xKoWith">0</b></div>
         <div class="stat"><span>Korean characters (no spaces)</span><b id="xKoNo">0</b></div>
+        <div class="stat"><span>Korean words</span><b id="xKoWords">0</b></div>
         <div class="stat"><span>English words</span><b id="xEnWords">0</b></div>
         <div class="stat"><span>English characters (with spaces)</span><b id="xEnChars">0</b></div>
         <div class="stat"><span>English characters (no spaces)</span><b id="xEnNo">0</b></div>
@@ -437,6 +439,7 @@ details ul{padding-left:18px;margin:6px 0}
         <summary>How counting works</summary>
         <ul>
           <li>A line with any Hangul counts as <b>Korean</b>. A line with English letters and no Hangul counts as <b>English</b>. Korean and English are never mixed in the totals.</li>
+          <li><b>Korean words</b> are counted by 어절, the chunks between spaces, as Word and 한글 do. "알았어, 알았어." is 2 words. English inside a Korean line counts as part of it: "오늘 meeting 있어?" is 3 words.</li>
           <li><b>...</b> is turned into the single <b>…</b> character (U+2026) as you type, paste or open a file. You can switch this off in Settings. Either way, an ellipsis counts as one character.</li>
           <li>Counts are shown both with and without spaces. Punctuation is always counted. Spaces at the start or end of a line are never counted, and spaces at the end are deleted when you move off the line, paste, open a file, copy or download. You can switch that off in Settings. The 37-character check uses the count with spaces.</li>
           <li>Each paragraph is a line. Press <b>Shift+Enter</b> for a second subtitle line inside the same paragraph. English lines in a row make up one subtitle. A Korean line, blank line or heading ends it.</li>
@@ -545,14 +548,15 @@ function lineInfo(raw){
   const info = { kind, text, shown, chars: charLen(text), noSpace: charLen(text.replace(/\s+/g, '')), speaker: sp ? sp.name : '', spStart: sp ? sp.start : 0, spEnd: sp ? sp.end : 0 };
   info.hangul = kind === 'ko' ? (text.match(HANGUL_G) || []).length : 0;
   info.words  = kind === 'en' ? (text.match(WORD) || []).length : 0;
+  info.koWords = kind === 'ko' ? text.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length : 0;
   return info;
 }
 function countText(str){
-  const t = { koNo:0, koWith:0, enWords:0, enChars:0, enNo:0 };
+  const t = { koNo:0, koWith:0, koWords:0, enWords:0, enChars:0, enNo:0 };
   for (const raw of str.split(/\r?\n/)){
     const l = lineInfo(raw);
     if (!l.text) continue;
-    if (l.kind === 'ko'){ t.koNo += l.noSpace; t.koWith += l.chars; }
+    if (l.kind === 'ko'){ t.koNo += l.noSpace; t.koWith += l.chars; t.koWords += l.koWords; }
     else if (l.kind === 'en'){ t.enWords += l.words; t.enChars += l.chars; t.enNo += l.noSpace; }
   }
   return t;
@@ -796,7 +800,7 @@ function analyze(){
   const spRanges = [];
   const enRes = gloss.filter(e => e.en).map(e => ({ e, re: wordRe(e.en, false) }));
   glossCounts = {}; gloss.forEach(e => glossCounts[e.id] = { ko:0, en:0, bad:0 });
-  const t = { koNo:0, koWith:0, hangul:0, koLines:0, enWords:0, enChars:0, enNo:0, enLines:0, spk:0 };
+  const t = { koNo:0, koWith:0, koWords:0, hangul:0, koLines:0, enWords:0, enChars:0, enNo:0, enLines:0, spk:0 };
   const over = [], tall = [], spell = [];
   let group = [], groupLines = 0;
   const flush = () => {
@@ -823,7 +827,7 @@ function analyze(){
       if (l.kind === 'speaker'){ flush(); continue; }
       if (l.kind === 'ko'){
         flush();
-        t.koNo += l.noSpace; t.koWith += l.chars; t.hangul += l.hangul; t.koLines++;
+        t.koNo += l.noSpace; t.koWith += l.chars; t.koWords += l.koWords; t.hangul += l.hangul; t.koLines++;
         b.classList.add('dd-ko'); badge.push(l.noSpace + '자');
         for (const e of gloss) if (e.ko) glossCounts[e.id].ko += countSub(l.text, e.ko);
       } else if (l.kind === 'en'){
@@ -846,7 +850,7 @@ function analyze(){
   flush();
 
   $('#sKoNo').textContent = fmt(t.koNo); $('#sKoWith').textContent = fmt(t.koWith);
-  $('#sKoLines').textContent = fmt(t.koLines);
+  $('#sKoWords').textContent = fmt(t.koWords); $('#sKoLines').textContent = fmt(t.koLines);
   $('#sEnWords').textContent = fmt(t.enWords); $('#sEnChars').textContent = fmt(t.enChars); $('#sEnNo').textContent = fmt(t.enNo); $('#sEnLines').textContent = fmt(t.enLines);
   $('#nOver').textContent = over.length; $('#nTall').textContent = tall.length; $('#nSpell').textContent = spell.length;
   $('#cOver').classList.toggle('bad', over.length > 0);
@@ -911,8 +915,9 @@ document.addEventListener('selectionchange', () => {
   $('#selBox').classList.toggle('show', show);
   $('#selHint').style.display = show ? 'none' : '';
   if (show){
-    const c = countText(s.toString());
-    $('#xKoNo').textContent = fmt(c.koNo); $('#xKoWith').textContent = fmt(c.koWith);
+    const box = document.createElement('div'); box.appendChild(r.cloneContents());
+    const c = countText(elText(box));
+    $('#xKoNo').textContent = fmt(c.koNo); $('#xKoWords').textContent = fmt(c.koWords); $('#xKoWith').textContent = fmt(c.koWith);
     $('#xEnWords').textContent = fmt(c.enWords); $('#xEnChars').textContent = fmt(c.enChars); $('#xEnNo').textContent = fmt(c.enNo);
   }
   updateToolbarState();
@@ -1198,6 +1203,7 @@ $('#copyCounts').addEventListener('click', () => {
     'Document: ' + ($('#docTitle').value || 'Untitled document'),
     'Korean source: characters (with spaces): ' + fmt(t.koWith),
     'Korean source: characters (no spaces): ' + fmt(t.koNo),
+    'Korean source: words: ' + fmt(t.koWords),
     'English translation: words: ' + fmt(t.enWords),
     'English translation: characters (with spaces): ' + fmt(t.enChars),
     'English translation: characters (no spaces): ' + fmt(t.enNo)
@@ -1510,6 +1516,7 @@ function buildRows(){
     r.koText = r.ko.map(l => l.shown).join('\n');
     r.enText = r.en.map(l => l.shown).join('\n');
     r.koNo = r.ko.reduce((a, l) => a + l.noSpace, 0);
+    r.koWords = r.ko.reduce((a, l) => a + l.koWords, 0);
     r.enWords = r.en.reduce((a, l) => a + l.words, 0);
     r.longest = r.en.reduce((a, l) => Math.max(a, l.chars), 0);
     r.overCount = r.en.filter(l => l.chars > S.maxChars).length;
@@ -1546,16 +1553,16 @@ function renderColumns(){
     r.spell.forEach(s => tags += `<span class="tag p">${esc(s)}</span>`);
     if (!r.en.length) tags += '<span class="tag a">No English</span>';
     if (!tags) tags = '<span class="tag ok">OK</span>';
-    tr.innerHTML = `<td class="num">${r.n}</td><td class="spk">${esc(r.speaker || '').replace(/\n/g, '<br>')}</td><td class="ko">${ko}</td><td class="en">${en}</td><td class="met">${r.ko.length ? r.koNo + '자' : ''}${r.ko.length && r.en.length ? '<br>' : ''}${r.en.length ? r.enWords + ' words' : ''}</td><td>${tags}</td>`;
+    tr.innerHTML = `<td class="num">${r.n}</td><td class="spk">${esc(r.speaker || '').replace(/\n/g, '<br>')}</td><td class="ko">${ko}</td><td class="en">${en}</td><td class="met">${r.ko.length ? r.koNo + '자 · ' + r.koWords + (r.koWords === 1 ? ' word' : ' words') : ''}${r.ko.length && r.en.length ? '<br>' : ''}${r.en.length ? r.enWords + (r.enWords === 1 ? ' word' : ' words') : ''}</td><td>${tags}</td>`;
     tr.addEventListener('click', () => jumpTo(r.el));
     frag.appendChild(tr);
   }
   tb.appendChild(frag);
 }
-const SHEET_HEAD = ['#', 'Scene', 'Speaker', 'Korean', 'English', 'Korean characters (no spaces)', 'English words', 'Longest English line', 'Check'];
+const SHEET_HEAD = ['#', 'Scene', 'Speaker', 'Korean', 'English', 'Korean characters (no spaces)', 'Korean words', 'English words', 'Longest English line', 'Check'];
 function rowMatrix(){
   analyze();
-  return buildRows().map(r => [r.n, r.scene, r.speaker || '', r.koText, r.enText, r.koNo, r.enWords, r.longest, r.checks.join('; ')]);
+  return buildRows().map(r => [r.n, r.scene, r.speaker || '', r.koText, r.enText, r.koNo, r.koWords, r.enWords, r.longest, r.checks.join('; ')]);
 }
 async function copyForSheets(){
   trimAllEnds(false);
@@ -1786,10 +1793,10 @@ function buildXlsx(){
   const files = [
     { name:'[Content_Types].xml', data:`${XML_HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>` },
     { name:'_rels/.rels', data:`${XML_HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
-    { name:'xl/workbook.xml', data:`${XML_HEAD}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Dialogue" sheetId="1" r:id="rId1"/><sheet name="Glossary" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Dialogue!$A$1:$I$${m.length + 1}</definedName><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">Glossary!$A$1:$G$${gRows.length + 1}</definedName></definedNames></workbook>` },
+    { name:'xl/workbook.xml', data:`${XML_HEAD}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Dialogue" sheetId="1" r:id="rId1"/><sheet name="Glossary" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Dialogue!$A$1:$J$${m.length + 1}</definedName><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">Glossary!$A$1:$G$${gRows.length + 1}</definedName></definedNames></workbook>` },
     { name:'xl/_rels/workbook.xml.rels', data:`${XML_HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
     { name:'xl/styles.xml', data: styles },
-    { name:'xl/worksheets/sheet1.xml', data: sheetXml(SHEET_HEAD, m, [6, 18, 12, 46, 46, 14, 12, 14, 36]) },
+    { name:'xl/worksheets/sheet1.xml', data: sheetXml(SHEET_HEAD, m, [6, 18, 12, 46, 46, 14, 12, 12, 14, 36]) },
     { name:'xl/worksheets/sheet2.xml', data: sheetXml(gHead, gRows, [16, 22, 44, 28, 12, 12, 14]) }
   ];
   return makeZip(files, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
